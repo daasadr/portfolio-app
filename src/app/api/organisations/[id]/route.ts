@@ -35,11 +35,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const { data: existing } = await dup.json() as { data: unknown[] };
   if (existing?.length) return NextResponse.json({ message: t('Již jste členem', 'You are already a member') }, { status: 409 });
 
-  await fetch(`${directusUrl}/items/organisation_members`, {
+  const joinRes = await fetch(`${directusUrl}/items/organisation_members`, {
     method: 'POST',
     headers: h(),
     body: JSON.stringify({ organisation_id: Number(id), student_id: student.id, role: 'member' }),
   });
+  if (!joinRes.ok) {
+    console.error('[organisations] join failed', joinRes.status, await joinRes.text().catch(() => ''));
+    return NextResponse.json({ message: t('Připojení se nepodařilo. Komunita možná ještě není na serveru plně nastavená.', 'Could not join. The community may not be fully set up on the server yet.') }, { status: 502 });
+  }
   return NextResponse.json({ success: true });
 }
 

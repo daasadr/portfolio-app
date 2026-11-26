@@ -90,6 +90,7 @@ docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node direct
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-reactions.mjs
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-news.mjs
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-preferences.mjs
+docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-community.mjs
 ```
 
 Nastavení Directusu (kolekce, oprávnění) popisuje [docs/DIRECTUS_SETUP.md](docs/DIRECTUS_SETUP.md).

@@ -81,15 +81,23 @@ export async function POST(request: NextRequest) {
     headers: h(),
     body: JSON.stringify({ name: name.trim(), description: description?.trim() || null, created_by: student.id }),
   });
-  if (!createRes.ok) return NextResponse.json({ message: t('Chyba při vytváření', 'Error while creating') }, { status: 500 });
+  if (!createRes.ok) {
+    console.error('[organisations] create failed', createRes.status, await createRes.text().catch(() => ''));
+    return NextResponse.json({ message: t('Organizaci se nepodařilo vytvořit. Komunita možná ještě není na serveru plně nastavená.', 'Could not create the organisation. The community may not be fully set up on the server yet.') }, { status: 502 });
+  }
   const { data: org } = await createRes.json() as { data: { id: number } };
 
-  // Auto-join jako admin
-  await fetch(`${directusUrl}/items/organisation_members`, {
+  // Auto-join jako admin — bez toho by se organizace nikdy neukázala v "mých organizacích"
+  const memberRes = await fetch(`${directusUrl}/items/organisation_members`, {
     method: 'POST',
     headers: h(),
     body: JSON.stringify({ organisation_id: org.id, student_id: student.id, role: 'admin' }),
   });
+  if (!memberRes.ok) {
+    console.error('[organisations] admin membership failed', memberRes.status, await memberRes.text().catch(() => ''));
+    await fetch(`${directusUrl}/items/organisations/${org.id}`, { method: 'DELETE', headers: h() });
+    return NextResponse.json({ message: t('Organizaci se nepodařilo vytvořit (chybí členství). Komunita možná ještě není na serveru plně nastavená.', 'Could not create the organisation (membership failed). The community may not be fully set up on the server yet.') }, { status: 502 });
+  }
 
   return NextResponse.json({ organisation: { ...org, my_role: 'admin', member_count: 1 } });
 }

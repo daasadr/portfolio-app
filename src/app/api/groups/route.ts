@@ -93,14 +93,23 @@ export async function POST(request: NextRequest) {
       created_by: student.id,
     }),
   });
-  if (!createRes.ok) return NextResponse.json({ message: t('Chyba při vytváření', 'Error while creating') }, { status: 500 });
+  if (!createRes.ok) {
+    console.error('[groups] create failed', createRes.status, await createRes.text().catch(() => ''));
+    return NextResponse.json({ message: t('Skupinu se nepodařilo vytvořit. Komunita možná ještě není na serveru plně nastavená.', 'Could not create the group. The community may not be fully set up on the server yet.') }, { status: 502 });
+  }
   const { data: group } = await createRes.json() as { data: { id: number } };
 
-  await fetch(`${directusUrl}/items/group_members`, {
+  // The creator becomes the group's admin — without this the group would never show up in "my groups"
+  const memberRes = await fetch(`${directusUrl}/items/group_members`, {
     method: 'POST',
     headers: h(),
     body: JSON.stringify({ group_id: group.id, student_id: student.id, role: 'admin' }),
   });
+  if (!memberRes.ok) {
+    console.error('[groups] admin membership failed', memberRes.status, await memberRes.text().catch(() => ''));
+    await fetch(`${directusUrl}/items/groups/${group.id}`, { method: 'DELETE', headers: h() }); // no orphan groups
+    return NextResponse.json({ message: t('Skupinu se nepodařilo vytvořit (chybí členství). Komunita možná ještě není na serveru plně nastavená.', 'Could not create the group (membership failed). The community may not be fully set up on the server yet.') }, { status: 502 });
+  }
 
   return NextResponse.json({ group: { ...group, my_role: 'admin', member_count: 1 } });
 }
