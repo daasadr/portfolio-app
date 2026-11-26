@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Users, UserPlus, Check, X, Trash2, ExternalLink } from 'lucide-react';
 import { getCurrentStudent } from '@/lib/directus';
 import { useLocale } from '@/components/LocaleProvider';
+import { useNews } from '@/components/news/News';
 
 interface Connection {
   id: number;
@@ -20,7 +21,9 @@ interface Connection {
 }
 
 export default function StudentsPage() {
-  const { t, intl } = useLocale();
+  const { t, intl, plural } = useLocale();
+  const news = useNews();
+  const newsFor = (studentId: number | string) => news.items.filter(i => i.owner.id === String(studentId)).length;
   const [connections, setConnections] = useState<Connection[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isTeacher, setIsTeacher] = useState(false);
@@ -157,8 +160,13 @@ export default function StudentsPage() {
               <Card key={c.id}>
                 <CardContent className="pt-4 flex items-center justify-between">
                   <div>
-                    <p className="font-medium text-gray-900">
+                    <p className="font-medium text-gray-900 flex items-center gap-2">
                       {c.other_person ? `${c.other_person.first_name} ${c.other_person.last_name}` : '—'}
+                      {newsFor(c.student_id) > 0 && (
+                        <span className="rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-bold text-white">
+                          {newsFor(c.student_id)} {plural(newsFor(c.student_id), ['novinka', 'novinky', 'novinek'], ['new', 'new'])}
+                        </span>
+                      )}
                     </p>
                     <p className="text-xs text-gray-400">
                       {c.created_at ? `${t('Propojeno', 'Connected')} ${new Date(c.created_at).toLocaleDateString(intl)}` : t('Propojeno', 'Connected')}

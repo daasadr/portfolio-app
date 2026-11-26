@@ -364,6 +364,10 @@ const guides: Guide[] = [
         text: { cs: 'Když ti někdo dá reakci, na Přehledu se objeví „Někdo ocenil tvé stránky!“. V portfoliu uvidíš u stránky malé ikonky a po otevření stránky i to, kdo ti reakci dal.', en: 'When someone reacts to your page, "Someone appreciated your pages!" appears on your Overview. In your portfolio you will see small icons next to the page, and when you open it you can see who reacted.' },
       },
       {
+        heading: { cs: 'Novinky pro učitele 🔔', en: 'News for teachers 🔔' },
+        text: { cs: 'Zvoneček v horní liště ukazuje, kolik sdílených stránek vaši žáci přidali nebo upravili od chvíle, kdy jste je viděli naposledy. Kliknutím otevřete seznam, stránka se po otevření sama označí jako viděná. Novinky najdete i na Přehledu a u každého žáka v „Moji žáci“ (štítky „Nová“ a „Upravená“). Tlačítkem „Vše jsem viděl/a“ je smažete najednou.', en: 'The bell in the top bar shows how many shared pages your pupils have added or changed since you last saw them. Click it to open the list; a page is marked as seen as soon as you open it. You will also find news on your Overview and next to each pupil in "My pupils" ("New" and "Updated" labels). "Mark all as seen" clears them all at once.' },
+      },
+      {
         heading: { cs: 'Kdo může reagovat?', en: 'Who can react?' },
         text: { cs: 'Jen propojený učitel (a později i propojení kamarádi), a jen na stránky, které jsou sdílené. Na soukromé stránky nikdo jiný nevidí, takže na ně ani reagovat nemůže.', en: 'Only a connected teacher (and later connected friends too), and only on shared pages. Nobody else can see private pages, so nobody can react to them either.' },
       },

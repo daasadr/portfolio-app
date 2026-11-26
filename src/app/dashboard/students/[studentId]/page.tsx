@@ -16,6 +16,7 @@ import {
 import type { Student, Category, PortfolioPage, ReadingDiaryEntry } from '@/types';
 import { useLocale } from '@/components/LocaleProvider';
 import { usePageReactions, ReactionChips } from '@/components/reactions/Reactions';
+import { useNews, NewsBadge } from '@/components/news/News';
 
 export default function StudentPortfolioPage({ params }: { params: Promise<{ studentId: string }> }) {
   const { studentId } = use(params);
@@ -29,6 +30,7 @@ export default function StudentPortfolioPage({ params }: { params: Promise<{ stu
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const { reactions } = usePageReactions(pages.map(p => p.id));
+  const news = useNews();
 
   useEffect(() => {
     const load = async () => {
@@ -127,7 +129,10 @@ export default function StudentPortfolioPage({ params }: { params: Promise<{ stu
                         <div className="flex items-start gap-3">
                           <FileText className="h-5 w-5 text-blue-400 flex-shrink-0 mt-0.5" />
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium text-gray-900 truncate">{page.title}</p>
+                            <div className="flex items-center gap-2 min-w-0">
+                              <p className="font-medium text-gray-900 truncate">{page.title}</p>
+                              <NewsBadge items={news.items} pageId={page.id} />
+                            </div>
                             <p className="text-xs text-gray-400 mt-0.5">
                               {safeFormatDate(page.updated_at ?? page.created_at, undefined, locale)}
                             </p>
@@ -159,7 +164,10 @@ export default function StudentPortfolioPage({ params }: { params: Promise<{ stu
                         <div className="flex items-start gap-3">
                           <FileText className="h-5 w-5 text-blue-400 flex-shrink-0 mt-0.5" />
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium text-gray-900 truncate">{page.title}</p>
+                            <div className="flex items-center gap-2 min-w-0">
+                              <p className="font-medium text-gray-900 truncate">{page.title}</p>
+                              <NewsBadge items={news.items} pageId={page.id} />
+                            </div>
                             <p className="text-xs text-gray-400 mt-0.5">
                               {safeFormatDate(page.updated_at ?? page.created_at, undefined, locale)}
                             </p>

@@ -30,6 +30,7 @@ import type { Achievement } from '@/lib/achievements';
 import type { Student } from '@/types';
 import { useLocale } from '@/components/LocaleProvider';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { NewsBell } from '@/components/news/News';
 
 const DEFAULT_BG = '/images/paradise-bg.webp';
 
@@ -287,6 +288,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                     <GraduationCap className="h-3 w-3" /> {t('Učitel', 'Teacher')}
                   </span>
                 )}
+                <NewsBell isTeacher={!!student?.is_teacher} />
                 <LanguageSwitcher />
               </div>
             </div>

@@ -27,7 +27,11 @@ pro zahraniční rodiny.
    vytvoří stránku portfolia na stejné téma a vymění si je. Navazuje to na stávající sdílení stránek.
 4. **Reakce mezi dětmi.** Ocenění stránek 👍 ❤️ ⭐ 🏅 už funguje pro propojené učitele a je
    připravené i pro propojení mezi žáky a pro komunity. Reagovat smí vždy jen ten, kdo stránku smí vidět.
-5. Další nápady k rozvážení: společné výzvy pro děti z různých zemí (jako bobříci), skupinové
+5. **Novinky pro všechny.** Zvoneček 🔔 teď hlásí učiteli nové a upravené sdílené stránky žáků.
+   Je postavený obecně („stránky, které smím vidět a ještě jsem je neviděl/a“), takže pro komunitu
+   a propojení mezi žáky stačí doplnit další zdroj stránek v `src/lib/news-server.ts` a stránku,
+   kde si žák cizí stránku přečte.
+6. Další nápady k rozvážení: společné výzvy pro děti z různých zemí (jako bobříci), skupinové
    „třídy“ podle zájmů, pomoc s překladem zpráv.
 
 ### Zásady, bez kterých to nespustíme

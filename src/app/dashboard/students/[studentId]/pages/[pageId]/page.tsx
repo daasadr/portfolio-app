@@ -11,6 +11,7 @@ import { PageContent } from '@/components/portfolio/PageContent';
 import type { PortfolioPage } from '@/types';
 import { useLocale } from '@/components/LocaleProvider';
 import { ReactionPicker } from '@/components/reactions/Reactions';
+import { markNewsSeen } from '@/components/news/News';
 
 interface Attachment { id: string; name: string; type: string; }
 
@@ -50,6 +51,7 @@ export default function TeacherPageView({
       if (!found) setError(t('Stránka nenalezena.', 'Page not found.'));
       setPage(found);
       setIsLoading(false);
+      if (found) markNewsSeen([String(found.id)]); // no longer "new" in the bell and lists
     };
     load();
   }, [studentId, pageId]);

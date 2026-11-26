@@ -24,6 +24,8 @@ Běží na **https://portfolioparadise.eu**. Aplikace je česky i anglicky (pře
 **Sdílení a spolupráce**
 - **Sdílecí odkazy**: celé portfolio, kategorie nebo jedna stránka. Soukromé stránky přes odkaz vidět nejsou.
 - **Propojení s učitelem**: učitel vidí jen sdílené stránky a knihy, které mu žák ukáže.
+- **Novinky 🔔**: učitel vidí u zvonečku, na Přehledu a u žáků, které sdílené stránky jsou nové nebo
+  upravené od chvíle, kdy je viděl naposledy.
 - **Ocenění stránek**: učitel může stránce dát 👍 ❤️ ⭐ 🏅. Žák to uvidí na Přehledu a u stránky
   i s tím, kdo reakci dal.
 - **Komunita**: organizace a skupiny (např. komunitní škola, kroužek).
@@ -85,6 +87,7 @@ publikuje Directus na `api.portfolioparadise.eu`, viz bezpečnost v [docs/DIRECT
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-reading-diary.mjs
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-custom-question.mjs
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-reactions.mjs
+docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-news.mjs
 ```
 
 Nastavení Directusu (kolekce, oprávnění) popisuje [docs/DIRECTUS_SETUP.md](docs/DIRECTUS_SETUP.md).

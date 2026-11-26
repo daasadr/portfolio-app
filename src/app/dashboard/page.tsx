@@ -22,6 +22,7 @@ import { BADGES, type Badge as BadgeDef } from '@/lib/badges';
 import { pragueToday, toPragueDate } from '@/lib/prague-date';
 import { useLocale } from '@/components/LocaleProvider';
 import { NewReactionsCard } from '@/components/reactions/Reactions';
+import { NewsCard } from '@/components/news/News';
 import type { Student, PersonalGoal, DreamBoardItem, PortfolioPage, CalendarEntry } from '@/types';
 
 // Deterministic confetti — same positions every time, no Math.random() in render
@@ -177,6 +178,7 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       {student && <NewReactionsCard studentId={student.id} />}
+      {student?.is_teacher && <NewsCard />}
 
       {pendingConnections.length > 0 && (
         <div className="bg-amber-50 border border-amber-300 rounded-xl p-4 flex items-center gap-4 shadow-sm">

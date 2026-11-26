@@ -20,7 +20,7 @@ export async function loadPages(ids: string[]): Promise<PageRow[]> {
 }
 
 /** People connected to `viewerId` by an accepted connection (in either direction). */
-async function connectedIds(viewerId: number): Promise<Set<string>> {
+export async function connectedIds(viewerId: number): Promise<Set<string>> {
   const res = await fetch(
     `${directusUrl}/items/student_connections?filter[_or][0][teacher_id][_eq]=${viewerId}&filter[_or][1][student_id][_eq]=${viewerId}&filter[status][_eq]=accepted&fields=teacher_id,student_id&limit=-1`,
     { headers: adminHeaders() },

@@ -97,6 +97,13 @@ export default async function PrivacyPage() {
                 )}
               </Li>
               <Li>
+                <strong>{t('Novinky:', 'News:')}</strong>{' '}
+                {t(
+                  'kterou sdílenou stránku propojeného žáka a kdy jste si prohlédli — aby vám aplikace mohla ukázat, co je nového. Tento údaj nikomu dalšímu nezobrazujeme.',
+                  'which shared page of a connected pupil you viewed and when — so the app can show you what is new. We do not show this to anyone else.',
+                )}
+              </Li>
+              <Li>
                 <strong>{t('Technické záznamy:', 'Technical records:')}</strong>{' '}
                 {t(
                   'IP adresa, čas přihlášení a typ prohlížeče v záznamech serveru — slouží jen k zabezpečení (např. ochraně proti hádání hesel).',
