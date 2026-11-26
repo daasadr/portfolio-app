@@ -6,6 +6,12 @@ import { getRequestLocale } from '@/lib/i18n-server';
 import { tr, intlLocale, type Locale, type L10n } from '@/lib/i18n';
 import type { PortfolioPage, Category, PersonalGoal, Dream, DreamBoardItem, ReadingDiaryEntry } from '@/types';
 import { contentImageIds, replaceContentImages } from '@/lib/content-images';
+import { VISIBILITY, normalizeVisibility } from '@/lib/visibility';
+
+const visibilityLabel = (v: unknown, locale: Locale) => {
+  const level = VISIBILITY[normalizeVisibility(v)];
+  return `${level.emoji} ${tr(locale, level.label)}`;
+};
 
 const directusUrl = process.env.DIRECTUS_URL ?? process.env.NEXT_PUBLIC_DIRECTUS_URL!;
 const adminToken = process.env.DIRECTUS_ADMIN_TOKEN!;
@@ -103,7 +109,7 @@ function generateHtml(opts: {
       return `
       <article class="page">
         <h3>${esc(page.title)}</h3>
-        <p class="meta">${page.visibility === 'shared' ? t('🌐 Sdílená', '🌐 Shared') : t('🔒 Soukromá', '🔒 Private')}${fmt(page.updated_at) ? ` · ${t('Upraveno', 'Edited')} ${fmt(page.updated_at)}` : ''}</p>
+        <p class="meta">${visibilityLabel(page.visibility, locale)}${fmt(page.updated_at) ? ` · ${t('Upraveno', 'Edited')} ${fmt(page.updated_at)}` : ''}</p>
         <div class="content">${page.content
           // photos inside the text point to the server — use the copies in assets/ instead
           ? replaceContentImages(page.content, id => { const f = fileBuffers.get(id); return f ? `assets/${encodeURIComponent(f.name)}` : undefined; })
@@ -272,7 +278,8 @@ export async function POST(request: NextRequest) {
 
   await Promise.all([
     sections.includes('portfolio') && (async () => {
-      const privacyFilter = privacy === 'shared' ? '&filter[visibility][_eq]=shared' : '';
+      // "Jen sdílené" = everything someone else may see (all levels except 🔒 only me)
+      const privacyFilter = privacy === 'shared' ? '&filter[visibility][_neq]=private' : '';
       const [pr, cr] = await Promise.all([
         fetch(`${directusUrl}/items/portfolio_pages?filter[student_id][_eq]=${student.id}${privacyFilter}&sort[]=title&limit=500`, { headers: adminH() }),
         fetch(`${directusUrl}/items/categories?filter[student_id][_eq]=${student.id}&sort[]=name&limit=100`, { headers: adminH() }),
@@ -370,7 +377,7 @@ export async function POST(request: NextRequest) {
           `${t('Název', 'Title')}: ${page.title}`,
           ...(updated ? [`${t('Datum', 'Date')}: ${updated}`] : []),
           `${t('Kategorie', 'Category')}: ${catName}`,
-          `${t('Viditelnost', 'Visibility')}: ${page.visibility === 'shared' ? t('Sdílená', 'Shared') : t('Soukromá', 'Private')}`,
+          `${t('Viditelnost', 'Visibility')}: ${visibilityLabel(page.visibility, locale)}`,
           '',
           page.content ? stripHtml(page.content) : t('(Bez obsahu)', '(No content)'),
         ];

@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   BookOpen,
   BookMarked,
+  Heart,
   Calendar,
   Share2,
   Building2,
@@ -240,8 +241,8 @@ const guides: Guide[] = [
         text: { cs: 'Klikněte na stránku v seznamu — otevře se pro čtení. Tlačítkem „Upravit" vstoupíte do editace.', en: 'Click a page in the list — it opens for reading. Click the "Edit" button to start editing.' },
       },
       {
-        heading: { cs: 'Viditelnost stránky', en: 'Who can see a page' },
-        text: { cs: 'Každá stránka může být „Soukromá" (vidíte jen vy) nebo „Sdílená" (mohou vidět ostatní přes sdílený odkaz).', en: 'Each page can be "Private" (only you can see it) or "Shared" (others can see it through a share link).' },
+        heading: { cs: 'Kdo stránku uvidí', en: 'Who can see a page' },
+        text: { cs: 'U každé stránky vyberete, kdo ji uvidí: 🔒 Jen já · 🎓 Moji učitelé · 👫 Přátelé a učitelé · 👤 Vybraní lidé (zaškrtnete konkrétní učitele nebo přátele) · 🔗 Kdokoli s odkazem (všichni, s kým jste propojeni, a kdo dostane sdílecí odkaz).', en: 'For every page you choose who can see it: 🔒 Only me · 🎓 My teachers · 👫 Friends and teachers · 👤 Selected people (tick particular teachers or friends) · 🔗 Anyone with the link (everyone you are connected with, and whoever gets a share link).' },
       },
     ],
     tips: [
@@ -314,6 +315,30 @@ const guides: Guide[] = [
     tips: [
       { cs: 'Používejte kalendář pro plánování učení, kroužků nebo termínů odevzdání úkolů.', en: 'Use the calendar to plan your learning, after-school clubs or homework deadlines.' },
       { cs: 'Reflexe v kalendáři vám pomůže zapamatovat si, co jste se naučili nebo zažili.', en: 'Reflections in the calendar help you remember what you\'ve learnt or experienced.' },
+    ],
+  },
+  {
+    id: 'friends',
+    icon: <Heart className="h-6 w-6" />,
+    title: { cs: 'Přátelé', en: 'Friends' },
+    subtitle: { cs: 'Jak si přidat kamaráda a ukazovat si práci', en: 'How to add a friend and show each other your work' },
+    color: 'from-rose-400 to-pink-500',
+    steps: [
+      {
+        heading: { cs: 'Kód přítele', en: 'Friend code' },
+        text: { cs: 'V menu „Přátelé“ najdete svůj kód přítele (např. PP-7K3QXM). Řekněte ho nebo pošlete kamarádovi. Kdo kód nemá, vás v aplikaci nenajde.', en: 'Under "Friends" in the menu you will find your friend code (e.g. PP-7K3QXM). Tell it to a friend or send it. Without your code, nobody can find you in the app.' },
+      },
+      {
+        heading: { cs: 'Poslat a přijmout žádost', en: 'Send and accept a request' },
+        text: { cs: 'Kamarádův kód napište do pole „Přidat přítele“ a klikněte na „Poslat“. Kamarád pak žádost uvidí u sebe a přijme ji. U položky „Přátelé“ v menu se ukáže červené číslo, když na vás čeká žádost.', en: 'Type your friend\'s code into "Add a friend" and click "Send". Your friend then sees the request and accepts it. A red number appears next to "Friends" in the menu when a request is waiting for you.' },
+      },
+      {
+        heading: { cs: 'Co přítel uvidí', en: 'What a friend can see' },
+        text: { cs: 'Jen stránky, které jsou pro něj: 👫 Přátelé a učitelé, 👤 Vybraní lidé (když ho zaškrtnete) nebo 🔗 Kdokoli s odkazem. Portfolio přítele otevřete v „Přátelé“ tlačítkem „Portfolio“ a jeho stránkám můžete dát 👍 ❤️ ⭐ 🏅. Nové stránky přátel hlásí zvoneček 🔔.', en: 'Only the pages meant for them: 👫 Friends and teachers, 👤 Selected people (if you tick them) or 🔗 Anyone with the link. Open a friend\'s portfolio under "Friends" with the "Portfolio" button and give their pages 👍 ❤️ ⭐ 🏅. New pages from friends show up under the bell 🔔.' },
+      },
+    ],
+    tips: [
+      { cs: 'Kód přítele dávejte jen lidem, které znáte.', en: 'Only give your friend code to people you know.' },
     ],
   },
   {

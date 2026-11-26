@@ -74,7 +74,8 @@ export interface PortfolioPage {
   content?: string;
   attachments?: Array<{ id: string; name: string; type: string }>;
   structured_data?: any;
-  visibility: 'private' | 'shared';
+  /** see src/lib/visibility.ts — 'shared' means "anyone with the link" */
+  visibility: 'private' | 'teachers' | 'friends' | 'selected' | 'shared';
   created_at: string;
   updated_at: string;
 }

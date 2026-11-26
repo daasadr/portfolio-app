@@ -21,6 +21,7 @@ import { getCurrentStudent, directus, readItems } from '@/lib/directus';
 import { BADGES, type Badge as BadgeDef } from '@/lib/badges';
 import { pragueToday, toPragueDate } from '@/lib/prague-date';
 import { useLocale } from '@/components/LocaleProvider';
+import { VisibilityBadge } from '@/components/visibility/Visibility';
 import { NewReactionsCard } from '@/components/reactions/Reactions';
 import { NewsCard } from '@/components/news/News';
 import type { Student, PersonalGoal, DreamBoardItem, PortfolioPage, CalendarEntry } from '@/types';
@@ -429,9 +430,7 @@ export default function DashboardPage() {
                           {safeFormatDate(page.updated_at, undefined, locale)}
                         </p>
                       </div>
-                      <Badge variant={page.visibility === 'shared' ? 'default' : 'secondary'}>
-                        {page.visibility === 'shared' ? t('Sdílené', 'Shared') : t('Soukromé', 'Private')}
-                      </Badge>
+                      <VisibilityBadge value={page.visibility} />
                     </div>
                   </Link>
                 ))}

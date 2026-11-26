@@ -1,30 +1,19 @@
 import 'server-only';
 import { directusUrl, adminHeaders } from '@/lib/reading-diary-server';
-import { connectedIds, loadPeople } from '@/lib/reactions-server';
+import { loadPeople } from '@/lib/reactions-server';
+import { readablePagesOf, relationsOf, type AccessPage } from '@/lib/page-access-server';
 import type { NewsItem } from '@/lib/news';
 
 // Server-only helpers for /api/news. Which pages are news is decided here from what the viewer
 // may actually see — never from ids sent by the client.
 
-interface PageRow { id: string | number; title: string; student_id: string | number; created_at?: string | null; updated_at?: string | null }
+type PageRow = AccessPage & { title: string };
 
 const MAX_ITEMS = 100;
 
-/**
- * Pages the viewer may read in the app: shared pages of people they are connected with.
- * (Teachers read them under "My pupils". Community sources will be added here.)
- */
-async function readablePages(viewerId: number, isTeacher: boolean): Promise<PageRow[]> {
-  if (!isTeacher) return []; // pupils have no page viewer for others' pages yet
-  const owners = [...(await connectedIds(viewerId))];
-  if (owners.length === 0) return [];
-  const res = await fetch(
-    `${directusUrl}/items/portfolio_pages?filter[student_id][_in]=${owners.join(',')}&filter[visibility][_eq]=shared` +
-      `&fields=id,title,student_id,created_at,updated_at&sort[]=-updated_at&limit=300`,
-    { headers: adminHeaders() },
-  );
-  if (!res.ok) return [];
-  return ((await res.json()) as { data?: PageRow[] }).data ?? [];
+/** Pages of other people the viewer may read in the app (teachers, friends, direct shares). */
+async function readablePages(viewerId: number): Promise<PageRow[]> {
+  return (await readablePagesOf(viewerId)) as PageRow[];
 }
 
 /** viewed_at per page id for this viewer; `null` when the collection does not exist yet. */
@@ -48,8 +37,8 @@ const changedAt = (p: PageRow) => {
   return times.length ? Math.max(...times) : 0;
 };
 
-export async function newsFor(viewerId: number, isTeacher: boolean): Promise<{ items: NewsItem[]; total: number; available: boolean }> {
-  const pages = await readablePages(viewerId, isTeacher);
+export async function newsFor(viewerId: number): Promise<{ items: NewsItem[]; total: number; available: boolean }> {
+  const [pages, rel] = await Promise.all([readablePages(viewerId), relationsOf(viewerId)]);
   const views = await viewsFor(viewerId, pages.map(p => String(p.id)));
   if (views === null) return { items: [], total: 0, available: false };
 
@@ -71,14 +60,17 @@ export async function newsFor(viewerId: number, isTeacher: boolean): Promise<{ i
     kind,
     changed_at: new Date(changed || Date.now()).toISOString(),
     owner: { id: String(page.student_id), name: people.get(String(page.student_id))?.name ?? '' },
-    href: `/dashboard/students/${page.student_id}/pages/${page.id}`,
+    // Teachers read pupils' pages in "My pupils"; everyone else in the friend view
+    href: rel.pupils.has(String(page.student_id))
+      ? `/dashboard/students/${page.student_id}/pages/${page.id}`
+      : `/dashboard/people/${page.student_id}/pages/${page.id}`,
   }));
   return { items, total: fresh.length, available: true };
 }
 
 /** Records that the viewer has seen these pages now (only pages they may read). */
-export async function markSeen(viewerId: number, isTeacher: boolean, pageIds: string[] | 'all'): Promise<boolean> {
-  const readable = await readablePages(viewerId, isTeacher);
+export async function markSeen(viewerId: number, pageIds: string[] | 'all'): Promise<boolean> {
+  const readable = await readablePages(viewerId);
   const allowed = new Set(readable.map(p => String(p.id)));
   const ids = pageIds === 'all' ? [...allowed] : pageIds.filter(id => allowed.has(id));
   if (ids.length === 0) return true;

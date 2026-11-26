@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getTokenFromRequest } from '@/lib/auth-server';
 import { contentImageIds } from '@/lib/content-images';
+import { readableIds, type AccessPage } from '@/lib/page-access-server';
 
 const directusUrl = process.env.DIRECTUS_URL ?? process.env.NEXT_PUBLIC_DIRECTUS_URL!;
 const adminToken = process.env.DIRECTUS_ADMIN_TOKEN!;
@@ -116,47 +117,61 @@ async function isAllowedByShareToken(shareToken: string, fileId: string): Promis
   return false;
 }
 
-// Check if fileId is accessible by the authenticated user (owner or teacher)
+// Check if fileId is accessible by the signed-in user: their own upload, or a photo/attachment
+// on a page of someone else that they may read (same rules as everywhere — private pages never)
 async function isAllowedByUserToken(ppToken: string, fileId: string): Promise<boolean> {
   const [meRes, fileRes] = await Promise.all([
-    fetch(`${directusUrl}/users/me`, { headers: { Authorization: `Bearer ${ppToken}` } }),
-    fetch(`${directusUrl}/files/${fileId}`, { headers: adminHeaders() }),
+    fetch(`${directusUrl}/users/me?fields=id`, { headers: { Authorization: `Bearer ${ppToken}` } }),
+    fetch(`${directusUrl}/files/${fileId}?fields=uploaded_by`, { headers: adminHeaders() }),
   ]);
   if (!meRes.ok || !fileRes.ok) return false;
 
   const { data: user } = await meRes.json() as { data: { id: string } };
-  const { data: file } = await fileRes.json() as { data: { uploaded_by: string } };
-
-  // Direct owner match
+  const { data: file } = await fileRes.json() as { data: { uploaded_by: string | null } };
+  if (!file?.uploaded_by) return false;
   if (file.uploaded_by === user.id) return true;
 
-  // Teacher path: verify user is a teacher, then check student_connection
-  const teacherRes = await fetch(
-    `${directusUrl}/items/students?filter[user_id][_eq]=${user.id}&filter[is_teacher][_eq]=true&limit=1&fields[]=id`,
+  // Viewer and owner as student records
+  const studentsRes = await fetch(
+    `${directusUrl}/items/students?filter[user_id][_in]=${user.id},${file.uploaded_by}&fields=id,user_id&limit=2`,
     { headers: adminHeaders() }
   );
-  if (!teacherRes.ok) return false;
-  const { data: teachers } = await teacherRes.json() as { data: { id: number }[] };
-  if (!teachers?.length) return false;
-  const teacher = teachers[0];
+  if (!studentsRes.ok) return false;
+  const { data: rows } = await studentsRes.json() as { data: { id: number; user_id: string }[] };
+  const viewer = rows?.find(r => r.user_id === user.id);
+  const owner = rows?.find(r => r.user_id === file.uploaded_by);
+  if (!viewer || !owner) return false;
 
-  // Find the student record that owns the file
-  const studentOwnerRes = await fetch(
-    `${directusUrl}/items/students?filter[user_id][_eq]=${file.uploaded_by}&limit=1&fields[]=id`,
+  // Owner's pages that contain this file
+  const pagesRes = await fetch(
+    `${directusUrl}/items/portfolio_pages?filter[student_id][_eq]=${owner.id}&filter[visibility][_neq]=private` +
+      `&fields=id,student_id,visibility,attachments,content&limit=-1`,
     { headers: adminHeaders() }
   );
-  if (!studentOwnerRes.ok) return false;
-  const { data: studentOwners } = await studentOwnerRes.json() as { data: { id: number }[] };
-  if (!studentOwners?.length) return false;
+  const directRes = await fetch(
+    `${directusUrl}/items/page_shares?filter[to_id][_eq]=${viewer.id}&filter[from_id][_eq]=${owner.id}&fields=page_id&limit=-1`,
+    { headers: adminHeaders() }
+  );
+  const pages: AccessPage[] = pagesRes.ok ? ((await pagesRes.json()) as { data?: AccessPage[] }).data ?? [] : [];
+  // Pages shared with the viewer directly may even be private — fetch those too
+  const directIds = directRes.ok ? (((await directRes.json()) as { data?: { page_id: string | number }[] }).data ?? []).map(d => String(d.page_id)) : [];
+  const missing = directIds.filter(id => !pages.some(p => String(p.id) === id));
+  if (missing.length) {
+    const extra = await fetch(
+      `${directusUrl}/items/portfolio_pages?filter[id][_in]=${missing.map(encodeURIComponent).join(',')}&fields=id,student_id,visibility,attachments,content&limit=-1`,
+      { headers: adminHeaders() }
+    );
+    if (extra.ok) pages.push(...(((await extra.json()) as { data?: AccessPage[] }).data ?? []));
+  }
 
-  // Check accepted teacher→student connection
-  const connRes = await fetch(
-    `${directusUrl}/items/student_connections?filter[teacher_id][_eq]=${teacher.id}&filter[student_id][_eq]=${studentOwners[0].id}&filter[status][_eq]=accepted&limit=1`,
-    { headers: adminHeaders() }
-  );
-  if (!connRes.ok) return false;
-  const { data: conns } = await connRes.json() as { data: unknown[] };
-  return (conns?.length ?? 0) > 0;
+  const containing = pages.filter(p => {
+    const raw = p.attachments;
+    const arr: { id: string }[] = Array.isArray(raw) ? raw : typeof raw === 'string' ? (() => { try { return JSON.parse(raw); } catch { return []; } })() : [];
+    return arr.some(a => a.id === fileId) || contentImageIds(p.content).includes(fileId.toLowerCase());
+  });
+  if (containing.length === 0) return false;
+  const { others } = await readableIds(viewer.id, containing);
+  return others.size > 0;
 }
 
 export async function GET(

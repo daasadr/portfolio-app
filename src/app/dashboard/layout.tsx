@@ -20,6 +20,7 @@ import {
   Building2,
   Globe2,
   BookMarked,
+  Heart,
 } from 'lucide-react';
 import { getCurrentStudent, logout } from '@/lib/directus';
 import { bgStyle } from '@/components/portfolio/CategoryEditor';
@@ -58,6 +59,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [bg, setBg] = useState(DEFAULT_BG);
   const [pendingCount, setPendingCount] = useState(0);
+  const [friendRequests, setFriendRequests] = useState(0);
   const [earnedBadgeSlugs, setEarnedBadgeSlugs] = useState<string[]>([]);
   const router = useRouter();
   const { counts: achievementCounts, fresh: freshAchievements, dismissFresh } = useAchievements(student?.id ?? null);
@@ -92,6 +94,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             })
             .catch(() => {});
         }
+
+        fetch('/api/friends')
+          .then(r => (r.ok ? r.json() : { incoming: [] }))
+          .then((data: { incoming?: unknown[] }) => setFriendRequests((data.incoming ?? []).length))
+          .catch(() => {});
 
         loadEarnedBadges();
       } catch {
@@ -145,6 +152,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: t('Čtenářský deník', 'Reading diary'), href: '/dashboard/reading-diary', icon: BookMarked },
     { name: t('Kalendář', 'Calendar'), href: '/dashboard/calendar', icon: Calendar },
     { name: t('Sdílení', 'Sharing'), href: '/dashboard/share', icon: Share2 },
+    { name: t('Přátelé', 'Friends'), href: '/dashboard/friends', icon: Heart },
     { name: t('Světoběžník', 'Globetrotter'), href: '/dashboard/world', icon: Globe2 },
     { name: t('Komunita', 'Community'), href: '/dashboard/community', icon: Building2 },
     { name: t('Nastavení', 'Settings'), href: '/dashboard/settings', icon: Settings },
@@ -160,6 +168,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: t('Čtenářský deník', 'Reading diary'), href: '/dashboard/reading-diary', icon: BookMarked },
     { name: t('Kalendář', 'Calendar'), href: '/dashboard/calendar', icon: Calendar },
     { name: t('Sdílení', 'Sharing'), href: '/dashboard/share', icon: Share2 },
+    { name: t('Přátelé', 'Friends'), href: '/dashboard/friends', icon: Heart },
     { name: t('Světoběžník', 'Globetrotter'), href: '/dashboard/world', icon: Globe2 },
     { name: t('Komunita', 'Community'), href: '/dashboard/community', icon: Building2 },
     { name: t('Nastavení', 'Settings'), href: '/dashboard/settings', icon: Settings },
@@ -191,6 +200,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               >
                 <item.icon className="mr-3 h-5 w-5" />
                 {item.name}
+                {item.href === '/dashboard/friends' && friendRequests > 0 && (
+                  <span className="ml-auto bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                    {friendRequests}
+                  </span>
+                )}
                 {item.href === '/dashboard/share' && pendingCount > 0 && (
                   <span className="ml-auto bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
                     {pendingCount}
@@ -226,6 +240,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               >
                 <item.icon className="mr-3 h-5 w-5" />
                 {item.name}
+                {item.href === '/dashboard/friends' && friendRequests > 0 && (
+                  <span className="ml-auto bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                    {friendRequests}
+                  </span>
+                )}
                 {item.href === '/dashboard/share' && pendingCount > 0 && (
                   <span className="ml-auto bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
                     {pendingCount}

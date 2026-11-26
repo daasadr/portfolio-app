@@ -13,13 +13,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { ArrowLeft, Pencil, Globe, Lock, Paperclip, FileText, Music, Video, Image as ImageIcon, Share2, Check, UserCheck } from 'lucide-react';
+import { ArrowLeft, Pencil, Paperclip, FileText, Music, Video, Image as ImageIcon, Share2, Check, UserCheck } from 'lucide-react';
 import { PageContent } from '@/components/portfolio/PageContent';
 import { getCurrentStudent, directus, readItems } from '@/lib/directus';
 import { bgStyle } from '@/components/portfolio/CategoryEditor';
 import type { PortfolioPage, Category } from '@/types';
 import { ReactionSummary } from '@/components/reactions/Reactions';
 import { useLocale } from '@/components/LocaleProvider';
+import { VisibilityBadge } from '@/components/visibility/Visibility';
 
 interface Attachment { id: string; name: string; type: string; }
 interface Connection { id: number; other_person: { id: number; first_name: string; last_name: string } | null }
@@ -213,10 +214,8 @@ export default function ViewPortfolioPage({ params }: Props) {
         </div>
 
         <div className="flex items-start gap-2">
-          {page.visibility === 'shared'
-            ? <Globe className="h-5 w-5 text-white/80 mt-1 flex-shrink-0" />
-            : <Lock className="h-5 w-5 text-white/80 mt-1 flex-shrink-0" />}
           <div>
+            <VisibilityBadge value={page.visibility} className="mb-1.5" />
             <h1
               className="text-2xl font-bold text-white"
               style={{ textShadow: '0 1px 3px rgba(0,0,0,0.3)' }}

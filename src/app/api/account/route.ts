@@ -106,6 +106,8 @@ export async function DELETE(request: NextRequest) {
     deleteWhere('page_reactions', `filter[page_id][student_id][_eq]=${sid}`),  // reakce na jeho stránky
     deleteWhere('page_views', `filter[student_id][_eq]=${sid}`),               // co si prohlédl (Novinky)
     deleteWhere('page_views', `filter[page_id][student_id][_eq]=${sid}`),      // kdo si prohlédl jeho stránky
+    deleteWhere('friendships', `filter[requester_id][_eq]=${sid}`),
+    deleteWhere('friendships', `filter[addressee_id][_eq]=${sid}`),
   ]);
   await Promise.allSettled([
     deleteWhere('portfolio_pages', `filter[student_id][_eq]=${sid}`),

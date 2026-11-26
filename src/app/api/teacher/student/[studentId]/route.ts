@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getTokenFromRequest } from '@/lib/auth-server';
 import { isValidId } from '@/lib/security';
 import { requestT } from '@/lib/i18n-server';
+import { readablePagesOf } from '@/lib/page-access-server';
 
 const directusUrl = process.env.DIRECTUS_URL ?? process.env.NEXT_PUBLIC_DIRECTUS_URL!;
 const adminToken = process.env.DIRECTUS_ADMIN_TOKEN!;
@@ -43,11 +44,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   if (!conns?.length) return NextResponse.json({ message: t('Nemáte přístup k tomuto žákovi', 'You do not have access to this pupil') }, { status: 403 });
 
   // Načti data žáka
-  const [studentRes, pagesRes, catsRes, badgesRes, diaryRes] = await Promise.all([
+  const [studentRes, catsRes, badgesRes, diaryRes] = await Promise.all([
     // Jen jméno — nikdy security_answer, email ani datum narození
     fetch(`${directusUrl}/items/students/${studentId}?fields=id,first_name,last_name`, { headers: adminHeaders() }),
-    // Jen sdílené stránky — editor žákovi slibuje, že soukromé učitel neuvidí
-    fetch(`${directusUrl}/items/portfolio_pages?filter[student_id][_eq]=${studentId}&filter[visibility][_eq]=shared&sort[]=title`, { headers: adminHeaders() }),
     fetch(`${directusUrl}/items/categories?filter[student_id][_eq]=${studentId}&sort[]=name`, { headers: adminHeaders() }),
     fetch(`${directusUrl}/items/user_badges?filter[student_id][_eq]=${studentId}&filter[status][_eq]=completed&sort[]=-completed_at`, { headers: adminHeaders() }),
     // Čtenářský deník — jen knihy, které žák sám označil „Ukázat učiteli“
@@ -55,7 +54,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   ]);
 
   const { data: student } = await studentRes.json() as { data: unknown };
-  const pagesJson = await pagesRes.json() as { data: unknown[]; errors?: unknown };
+  // Jen stránky, které žák učitelům ukazuje (🎓 / 👫 / 🔗 nebo mu je vybral) — soukromé nikdy
+  const pages = (await readablePagesOf(teacher.id, { ownerIds: [studentId], fields: '*' }))
+    .sort((a, b) => String(a.title ?? '').localeCompare(String(b.title ?? '')));
   const { data: categories } = await catsRes.json() as { data: unknown[] };
   const { data: rawBadges } = await badgesRes.json() as { data: { badge_slug: string; completed_at: string | null; expires_at: string | null }[] };
   const now = new Date().toISOString();
@@ -63,5 +64,5 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   const readingDiary = diaryRes.ok ? ((await diaryRes.json()) as { data: unknown[] }).data ?? [] : [];
 
-  return NextResponse.json({ student, pages: pagesJson.data ?? [], categories: categories ?? [], badges, readingDiary });
+  return NextResponse.json({ student, pages, categories: categories ?? [], badges, readingDiary });
 }

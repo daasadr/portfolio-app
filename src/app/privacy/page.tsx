@@ -92,15 +92,15 @@ export default async function PrivacyPage() {
               <Li>
                 <strong>{t('Propojení a sdílení:', 'Connections and sharing:')}</strong>{' '}
                 {t(
-                  'propojení s učiteli, členství v organizacích a skupinách v sekci Komunita a sdílecí odkazy, které vytvoříte.',
-                  'connections with teachers, membership of organisations and groups in the Community section, and the share links you create.',
+                  'propojení s učiteli, přátelé a žádosti o přátelství, váš kód přítele, komu jste stránku určili (👤 Vybraní lidé), členství v organizacích a skupinách v sekci Komunita a sdílecí odkazy, které vytvoříte.',
+                  'connections with teachers, friends and friend requests, your friend code, who you picked a page for (👤 Selected people), membership of organisations and groups in the Community section, and the share links you create.',
                 )}
               </Li>
               <Li>
                 <strong>{t('Novinky:', 'News:')}</strong>{' '}
                 {t(
-                  'kterou sdílenou stránku propojeného žáka a kdy jste si prohlédli — aby vám aplikace mohla ukázat, co je nového. Tento údaj nikomu dalšímu nezobrazujeme.',
-                  'which shared page of a connected pupil you viewed and when — so the app can show you what is new. We do not show this to anyone else.',
+                  'kterou stránku jiného uživatele (žáka nebo přítele) a kdy jste si prohlédli — aby vám aplikace mohla ukázat, co je nového. Tento údaj nikomu dalšímu nezobrazujeme.',
+                  'which page of another user (a pupil or a friend) you viewed and when — so the app can show you what is new. We do not show this to anyone else.',
                 )}
               </Li>
               <Li>
@@ -131,28 +131,38 @@ export default async function PrivacyPage() {
           <Section title={t('4. Kdo vaše údaje uvidí', '4. Who can see your data')}>
             <ul className="space-y-1.5">
               <Li>
-                <strong>{t('Soukromé stránky', 'Private pages')}</strong>{' '}
-                {t('vidíte jen vy.', 'are visible only to you.')}
+                <strong>{t('Stránky portfolia', 'Portfolio pages')}</strong>{' '}
+                {t(
+                  'vidí jen ti, komu je určíte: 🔒 jen vy · 🎓 vaši propojení učitelé · 👫 přátelé a učitelé · 👤 lidé, které sami zaškrtnete · 🔗 všichni, s kým jste propojeni, a kdokoli se sdílecím odkazem.',
+                  'are seen only by the people you choose: 🔒 only you · 🎓 your connected teachers · 👫 friends and teachers · 👤 people you tick yourself · 🔗 everyone you are connected with, and anyone with a share link.',
+                )}
               </Li>
               <Li>
                 <strong>{t('Propojený učitel', 'A connected teacher')}</strong>{' '}
                 {t(
-                  'vidí vaše jméno, stránky portfolia označené jako sdílené a knihy ve čtenářském deníku, u kterých zaškrtnete „Ukázat učiteli“. Propojení vzniká jen s vaším souhlasem.',
-                  'sees your name, the portfolio pages marked as shared and the reading-diary books for which you tick "Show my teacher". A connection only exists if you accept it.',
+                  'vidí vaše jméno, stránky, které mu ukazujete, a knihy ve čtenářském deníku, u kterých zaškrtnete „Ukázat učiteli“. Propojení vzniká jen s vaším souhlasem.',
+                  'sees your name, the pages you show them and the reading-diary books for which you tick "Show my teacher". A connection only exists if you accept it.',
+                )}
+              </Li>
+              <Li>
+                <strong>{t('Přátelé', 'Friends')}</strong>{' '}
+                {t(
+                  'vás najdou jen podle kódu přítele, který jim sami dáte. Přátelství vznikne, až žádost přijmete. Přítel vidí vaše jméno a stránky, které mu ukazujete. Než přátelství přijmete, vidí druhá strana jen vaše křestní jméno a první písmeno příjmení.',
+                  'can only find you through the friend code you give them yourself. A friendship exists once you accept the request. A friend sees your name and the pages you show them. Before you accept, the other person sees only your first name and the initial of your surname.',
                 )}
               </Li>
               <Li>
                 <strong>{t('Reakce na stránky', 'Reactions to pages')}</strong>{' '}
                 {t(
-                  'může dát jen ten, kdo stránku smí vidět (propojený učitel u sdílené stránky). Autor stránky vidí, kdo mu reakci dal, ostatní vidí jen počty.',
-                  'can only be given by someone who may see the page (a connected teacher, on a shared page). The page\'s author sees who reacted; everyone else sees only the counts.',
+                  'může dát jen ten, kdo stránku smí vidět (propojený učitel nebo přítel, podle toho, komu je stránka určena). Autor stránky vidí, kdo mu reakci dal, ostatní vidí jen počty.',
+                  'can only be given by someone who may see the page (a connected teacher or a friend, depending on who the page is for). The page\'s author sees who reacted; everyone else sees only the counts.',
                 )}
               </Li>
               <Li>
                 <strong>{t('Sdílecí odkaz', 'A share link')}</strong>{' '}
                 {t(
-                  'zobrazí sdílené stránky (celé portfolio, kategorii nebo jednu stránku) každému, kdo odkaz zná. Soukromé stránky přes odkaz vidět nejsou. Odkaz můžete kdykoli deaktivovat.',
-                  'shows your shared pages (the whole portfolio, a category or a single page) to anyone who has the link. Private pages are never visible through a link. You can deactivate a link at any time.',
+                  'zobrazí stránky označené 🔗 Kdokoli s odkazem (celé portfolio, kategorii nebo jednu stránku) každému, kdo odkaz zná. Ostatní stránky přes odkaz vidět nejsou. Odkaz můžete kdykoli deaktivovat.',
+                  'shows pages marked 🔗 Anyone with the link (the whole portfolio, a category or a single page) to anyone who has the link. Other pages are never visible through a link. You can deactivate a link at any time.',
                 )}
               </Li>
               <Li>

@@ -17,8 +17,6 @@ import {
   Save,
   ArrowLeft,
   Upload,
-  Globe,
-  Lock,
   Paperclip,
   X,
   FileText,
@@ -34,12 +32,14 @@ import RichEditor from './RichEditor';
 import { optimizeIfImage } from '@/lib/image-optimize';
 import { useLocale } from '@/components/LocaleProvider';
 import { tr, type Locale } from '@/lib/i18n';
+import { normalizeVisibility, type Visibility } from '@/lib/visibility';
+import { VisibilityPicker } from '@/components/visibility/Visibility';
 
 interface PageDraft {
   title: string;
   content: string;
   categoryId: string;
-  visibility: 'private' | 'shared';
+  visibility: Visibility;
 }
 
 const EMPTY_PAGE: PageDraft = { title: '', content: '', categoryId: 'none', visibility: 'private' };
@@ -113,7 +113,10 @@ export default function PortfolioEditor({ pageId }: PortfolioEditorProps) {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [categoryId, setCategoryId] = useState('none');
-  const [visibility, setVisibility] = useState<'private' | 'shared'>('private');
+  const [visibility, setVisibility] = useState<Visibility>('private');
+  // "Vybraní lidé" — who the page is shared with directly
+  const [audience, setAudience] = useState<string[]>([]);
+  const [savedVisibility, setSavedVisibility] = useState<Visibility>('private');
   const [attachments, setAttachments] = useState<Attachment[]>([]);
 
   // Autosaved draft — survives reloads, closed tabs and failed saves
@@ -175,8 +178,13 @@ export default function PortfolioEditor({ pageId }: PortfolioEditorProps) {
               title: page.title,
               content: page.content ?? '',
               categoryId: page.category_id != null ? String(page.category_id) : 'none',
-              visibility: page.visibility,
+              visibility: normalizeVisibility(page.visibility),
             };
+            setSavedVisibility(loaded.visibility);
+            fetch(`/api/page-audience?page_id=${encodeURIComponent(String(page.id))}`)
+              .then(r => (r.ok ? r.json() : { to_ids: [] }))
+              .then((d: { to_ids?: string[] }) => setAudience(d.to_ids ?? []))
+              .catch(() => {});
             applyDraft(loaded);
             if (page.attachments) {
               const rawAtts = page.attachments;
@@ -288,12 +296,24 @@ export default function PortfolioEditor({ pageId }: PortfolioEditorProps) {
         attachments: allAtts.length > 0 ? allAtts : undefined,
       };
 
+      let savedId: string | number | undefined = pageId;
       if (pageId) {
         await directus.request(updateItem('portfolio_pages', pageId, pageData));
       } else {
-        await directus.request(
+        const created = await directus.request(
           createItem('portfolio_pages', { ...pageData, student_id: student.id })
-        );
+        ) as { id?: string | number };
+        savedId = created?.id;
+      }
+
+      // Who exactly sees a "Selected people" page; leaving that level removes the picks
+      if (savedId != null && (visibility === 'selected' || savedVisibility === 'selected')) {
+        const res = await fetch('/api/page-audience', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ page_id: savedId, to_ids: visibility === 'selected' ? audience : [] }),
+        });
+        if (!res.ok) throw new Error(t('Stránka se uložila, ale nepodařilo se uložit, komu je určena.', 'The page was saved, but who it is for could not be saved.'));
       }
 
       discardDraft(draftKey);
@@ -341,7 +361,7 @@ export default function PortfolioEditor({ pageId }: PortfolioEditorProps) {
 
       {/* Metadata */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-gray-50 rounded-lg">
-        <div className="space-y-1 md:col-span-1">
+        <div className="space-y-1 md:col-span-2">
           <Label>{t('Název *', 'Title *')}</Label>
           <Input
             placeholder={t('Název stránky', 'Page title')}
@@ -365,39 +385,9 @@ export default function PortfolioEditor({ pageId }: PortfolioEditorProps) {
           </Select>
         </div>
 
-        <div className="space-y-1">
-          <Label>{t('Viditelnost', 'Visibility')}</Label>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setVisibility('private')}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md border text-sm font-medium transition-colors ${
-                visibility === 'private'
-                  ? 'bg-white border-gray-400 text-gray-900 shadow-sm'
-                  : 'border-transparent text-gray-500 hover:bg-gray-100'
-              }`}
-            >
-              <Lock className="h-4 w-4" />
-              {t('Soukromé', 'Private')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setVisibility('shared')}
-              className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-md border text-sm font-medium transition-colors ${
-                visibility === 'shared'
-                  ? 'bg-white border-blue-400 text-blue-700 shadow-sm'
-                  : 'border-transparent text-gray-500 hover:bg-gray-100'
-              }`}
-            >
-              <Globe className="h-4 w-4" />
-              {t('Sdílené', 'Shared')}
-            </button>
-          </div>
-          <p className="text-xs text-gray-400 mt-1">
-            {visibility === 'shared'
-              ? t('Stránka se zahrne do sdílecích odkazů a uvidí ji propojení učitelé.', 'The page is included in sharing links and your connected teachers can see it.')
-              : t('Stránka je viditelná jen tobě. Propojení učitelé ji neuvidí.', 'Only you can see this page. Your connected teachers will not see it.')}
-          </p>
+        <div className="space-y-1 md:col-span-3">
+          <Label>{t('Kdo stránku uvidí', 'Who can see this page')}</Label>
+          <VisibilityPicker value={visibility} onChange={setVisibility} selected={audience} onSelectedChange={setAudience} />
         </div>
       </div>
 

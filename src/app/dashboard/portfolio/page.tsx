@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  BookOpen, Plus, Search, Pencil, Trash2, Globe, Lock, FolderOpen, Eye,
+  BookOpen, Plus, Search, Pencil, Trash2, FolderOpen, Eye,
 } from 'lucide-react';
 import { getCurrentStudent, directus, readItems, deleteItem } from '@/lib/directus';
 import { safeFormatDate } from '@/lib/date';
@@ -13,6 +13,7 @@ import { bgStyle, catTextStyle } from '@/components/portfolio/CategoryEditor';
 import CategoryEditor from '@/components/portfolio/CategoryEditor';
 import type { Student, PortfolioPage, Category } from '@/types';
 import { useLocale } from '@/components/LocaleProvider';
+import { VisibilityBadge } from '@/components/visibility/Visibility';
 import { usePageReactions, ReactionChips } from '@/components/reactions/Reactions';
 import type { PageReactionSummary } from '@/lib/reactions';
 
@@ -114,8 +115,8 @@ export default function PortfolioPage() {
 
       <div className="text-sm text-gray-500">
         {t(
-          `${pages.length} stránek celkem · ${pages.filter(p => p.visibility === 'shared').length} sdílených`,
-          `${pages.length} ${pages.length === 1 ? 'page' : 'pages'} in total · ${pages.filter(p => p.visibility === 'shared').length} shared`,
+          `${pages.length} stránek celkem · ${pages.filter(p => p.visibility && p.visibility !== 'private').length} viditelných pro ostatní`,
+          `${pages.length} ${pages.length === 1 ? 'page' : 'pages'} in total · ${pages.filter(p => p.visibility && p.visibility !== 'private').length} visible to others`,
         )}
       </div>
 
@@ -249,11 +250,9 @@ function PageGrid({
             className="rounded-xl border bg-white shadow-sm hover:shadow-md transition-shadow p-4 space-y-3"
           >
             <div className="flex items-start gap-2">
-              {page.visibility === 'shared'
-                ? <Globe className="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
-                : <Lock className="h-4 w-4 text-gray-400 mt-0.5 flex-shrink-0" />}
               <div className="flex-1 min-w-0">
                 <p className="font-medium truncate">{page.title}</p>
+                <VisibilityBadge value={page.visibility} className="mt-1" />
                 {cat && <p className="text-xs text-gray-400 mt-0.5">{cat.name}</p>}
                 <p className="text-xs text-gray-400 mt-0.5">
                   {safeFormatDate(page.updated_at, undefined, locale)}
@@ -275,11 +274,11 @@ function PageRow({ page, onDelete }: { page: PortfolioPage; onDelete: (id: strin
   const reactions = useContext(ReactionsContext);
   return (
     <div className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 transition-colors">
-      {page.visibility === 'shared'
-        ? <Globe className="h-4 w-4 text-blue-500 flex-shrink-0" />
-        : <Lock className="h-4 w-4 text-gray-400 flex-shrink-0" />}
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium truncate">{page.title}</p>
+        <div className="flex items-center gap-2 min-w-0">
+          <p className="text-sm font-medium truncate">{page.title}</p>
+          <VisibilityBadge value={page.visibility} className="shrink-0" />
+        </div>
         <p className="text-xs text-gray-400">{safeFormatDate(page.updated_at, undefined, locale)}</p>
         <ReactionChips summary={reactions[String(page.id)]} className="mt-1" />
       </div>

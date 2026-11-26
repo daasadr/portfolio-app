@@ -625,7 +625,7 @@ export default function SettingsPage() {
                       <label className="flex items-center gap-2 cursor-pointer text-sm">
                         <input type="radio" name="privacy" value="shared" checked={exportPrivacy === 'shared'}
                           onChange={() => setExportPrivacy('shared')} />
-                        {t('Jen sdílené', 'Shared only')}
+                        {t('Jen ty, které vidí i ostatní', 'Only pages others can see')}
                       </label>
                     </div>
                   </div>

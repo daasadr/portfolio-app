@@ -1,5 +1,6 @@
 import 'server-only';
 import { directusUrl, adminHeaders } from '@/lib/reading-diary-server';
+import { readableIds } from '@/lib/page-access-server';
 import { REACTION_TYPES, emptyCounts, type PageReactionSummary, type ReactionType } from '@/lib/reactions';
 
 // Server-only helpers for /api/reactions. Reactions are read and written with the admin token;
@@ -19,48 +20,14 @@ export async function loadPages(ids: string[]): Promise<PageRow[]> {
   return ((await res.json()) as { data?: PageRow[] }).data ?? [];
 }
 
-/** People connected to `viewerId` by an accepted connection (in either direction). */
-export async function connectedIds(viewerId: number): Promise<Set<string>> {
-  const res = await fetch(
-    `${directusUrl}/items/student_connections?filter[_or][0][teacher_id][_eq]=${viewerId}&filter[_or][1][student_id][_eq]=${viewerId}&filter[status][_eq]=accepted&fields=teacher_id,student_id&limit=-1`,
-    { headers: adminHeaders() },
-  );
-  if (!res.ok) return new Set();
-  const { data } = await res.json() as { data?: { teacher_id: number; student_id: number }[] };
-  return new Set((data ?? []).map(c => String(String(c.teacher_id) === String(viewerId) ? c.student_id : c.teacher_id)));
-}
-
-/** Page ids shared directly with `viewerId` (page_shares). */
-async function sharedWithMe(viewerId: number, pageIds: string[]): Promise<Set<string>> {
-  if (pageIds.length === 0) return new Set();
-  const res = await fetch(
-    `${directusUrl}/items/page_shares?filter[to_id][_eq]=${viewerId}&filter[page_id][_in]=${pageIds.map(encodeURIComponent).join(',')}&fields=page_id&limit=-1`,
-    { headers: adminHeaders() },
-  );
-  if (!res.ok) return new Set();
-  const { data } = await res.json() as { data?: { page_id: string | number }[] };
-  return new Set((data ?? []).map(s => String(s.page_id)));
-}
-
 /**
  * Which of `pages` the viewer may see reactions on, and which they may react to.
  * The owner sees reactions on all own pages but does not react to them. Others may react
- * only to pages they can actually see: shared pages of someone they are connected with,
- * or a page shared with them directly. Private pages stay private.
+ * only to pages they can actually read (see page-access-server) — private pages stay private.
  */
 export async function accessFor(viewerId: number, pages: PageRow[]) {
-  const others = pages.filter(p => String(p.student_id) !== String(viewerId));
-  const [connected, direct] = others.length
-    ? await Promise.all([connectedIds(viewerId), sharedWithMe(viewerId, others.map(p => String(p.id)))])
-    : [new Set<string>(), new Set<string>()];
-  const own = new Set<string>();
-  const canReact = new Set<string>();
-  for (const p of pages) {
-    const id = String(p.id);
-    if (String(p.student_id) === String(viewerId)) own.add(id);
-    else if ((p.visibility === 'shared' && connected.has(String(p.student_id))) || direct.has(id)) canReact.add(id);
-  }
-  return { own, canReact };
+  const { own, others } = await readableIds(viewerId, pages);
+  return { own, canReact: others };
 }
 
 interface ReactionRow { id: number; page_id: string | number; student_id: number; type: string; date_created?: string }

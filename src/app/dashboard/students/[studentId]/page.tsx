@@ -6,7 +6,6 @@ import { use } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { ArrowLeft, BookOpen, BookMarked, FileText, FolderOpen } from 'lucide-react';
 import { BADGES } from '@/lib/badges';
@@ -15,6 +14,7 @@ import {
 } from '@/components/reading-diary/Bookshelf';
 import type { Student, Category, PortfolioPage, ReadingDiaryEntry } from '@/types';
 import { useLocale } from '@/components/LocaleProvider';
+import { VisibilityBadge } from '@/components/visibility/Visibility';
 import { usePageReactions, ReactionChips } from '@/components/reactions/Reactions';
 import { useNews, NewsBadge } from '@/components/news/News';
 
@@ -138,9 +138,7 @@ export default function StudentPortfolioPage({ params }: { params: Promise<{ stu
                             </p>
                             <ReactionChips summary={reactions[String(page.id)]} className="mt-1.5" />
                           </div>
-                          <Badge variant={page.visibility === 'shared' ? 'secondary' : 'outline'} className="text-xs flex-shrink-0">
-                            {page.visibility === 'shared' ? t('Sdílená', 'Shared') : t('Soukromá', 'Private')}
-                          </Badge>
+                          <VisibilityBadge value={page.visibility} className="flex-shrink-0" />
                         </div>
                       </CardContent>
                     </Card>

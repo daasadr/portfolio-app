@@ -16,6 +16,30 @@ vzdělávat. Klasická výměna dopisních přátel, jen hlavně mezi dětmi vzd
 Dvojjazyčná aplikace (česky / anglicky, od listopadu 2026) je prvním krokem: odstraňuje jazykovou bariéru
 pro zahraniční rodiny.
 
+### Co už stojí (listopad 2026)
+
+- **Přátelé** přes kód přítele a **5 úrovní viditelnosti stránek** (🔒 🎓 👫 👤 🔗). Dopisování a burza
+  kontaktů na tom můžou stavět: „přítel“ je už teď obecné spojení dvou uživatelů.
+- **Novinky 🔔** a **reakce 👍 ❤️ ⭐ 🏅** fungují pro každého, kdo stránku smí vidět.
+- **Komunita**: organizace a skupiny.
+
+### Rodičovský účet a rodičovská nastavení (další krok)
+
+Nový typ účtu **rodič** (rodič může být zároveň učitelem; „učitele“ časem budou používat i učitelé ze škol):
+- rodič je propojený se svým dítětem a vidí jeho sdílené části portfolia jako učitel;
+- **rodičovská nastavení** dítěte, např.:
+  - schvalování nových přátel (přátelství pak čeká, než ho rodič potvrdí — kolekce `friendships` má
+    na to připravený stav),
+  - které úrovně viditelnosti smí dítě použít (např. zakázat 🔗 odkaz),
+  - zda se dítě smí zapojit do burzy kontaktů a dopisování se zahraničím;
+- přehled pro rodiče: s kým je dítě v kontaktu.
+
+### Profil: zájmy a koníčky
+
+Žák si do profilu napíše zájmy a koníčky (štítky jako 🐴 koně, 🎨 malování, ⚽ fotbal, 🔭 vesmír) a vybere,
+kdo je uvidí (stejné úrovně jako u stránek). Ve skupinách a později v burze kontaktů pomůžou najít
+kamarády se společnými zájmy.
+
 ### Plánované části
 
 1. **Burza kontaktů.** Kdo by si rád psal s jiným dítětem na domácím vzdělávání, přihlásí se.

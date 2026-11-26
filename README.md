@@ -24,7 +24,11 @@ Běží na **https://portfolioparadise.eu**. Aplikace je česky i anglicky (pře
 
 **Sdílení a spolupráce**
 - **Sdílecí odkazy**: celé portfolio, kategorie nebo jedna stránka. Soukromé stránky přes odkaz vidět nejsou.
-- **Propojení s učitelem**: učitel vidí jen sdílené stránky a knihy, které mu žák ukáže.
+- **Kdo stránku uvidí**: 🔒 jen já · 🎓 moji učitelé · 👫 přátelé a učitelé · 👤 vybraní lidé · 🔗 kdokoli
+  s odkazem. Pravidla jsou na jednom místě (`src/lib/page-access-server.ts`) a platí všude.
+- **Propojení s učitelem**: učitel vidí jen stránky, které mu žák ukáže, a knihy, které mu vybere.
+- **Přátelé**: přidávají se kódem přítele (bez veřejného vyhledávání), vidí stránky, které jim žák ukáže,
+  a můžou na ně reagovat.
 - **Novinky 🔔**: učitel vidí u zvonečku, na Přehledu a u žáků, které sdílené stránky jsou nové nebo
   upravené od chvíle, kdy je viděl naposledy.
 - **Ocenění stránek**: učitel může stránce dát 👍 ❤️ ⭐ 🏅. Žák to uvidí na Přehledu a u stránky
@@ -91,6 +95,7 @@ docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node direct
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-news.mjs
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-preferences.mjs
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-community.mjs
+docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-friends.mjs
 ```
 
 Nastavení Directusu (kolekce, oprávnění) popisuje [docs/DIRECTUS_SETUP.md](docs/DIRECTUS_SETUP.md).
