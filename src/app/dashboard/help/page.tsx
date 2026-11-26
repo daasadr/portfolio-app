@@ -169,11 +169,11 @@ const guides: Guide[] = [
       },
       {
         heading: { cs: 'Přesunout obrázek', en: 'Move a picture' },
-        text: { cs: 'V režimu úprav klikněte na obrázek a držte levé tlačítko myši. Přetáhněte obrázek na nové místo a pusťte.', en: 'In editing mode, click a picture and hold down the left mouse button. Drag the picture to a new spot and let go.' },
+        text: { cs: 'V režimu úprav chyťte obrázek myší nebo prstem a přetáhněte ho na nové místo. Funguje to na počítači, tabletu i mobilu.', en: 'In editing mode, grab a picture with the mouse or your finger and drag it to a new spot. It works on a computer, tablet or phone.' },
       },
       {
         heading: { cs: 'Změnit velikost obrázku', en: 'Resize a picture' },
-        text: { cs: 'Najeďte myší na obrázek — v rozích se zobrazí malé bílé tečky. Klikněte na tečku a táhněte pro zvětšení nebo zmenšení.', en: 'Hover your mouse over a picture — small white dots will appear in the corners. Click a dot and drag to make the picture bigger or smaller.' },
+        text: { cs: 'V režimu úprav má každý obrázek v rozích bílá kolečka. Chyťte kolečko a táhněte — obrázek se zvětší nebo zmenší a zachová si svůj tvar, takže se nezdeformuje.', en: 'In editing mode every picture has white dots in its corners. Grab a dot and drag — the picture grows or shrinks and keeps its shape, so it never gets squashed.' },
       },
       {
         heading: { cs: 'Vrstvení obrázků přes sebe', en: 'Layering pictures' },
@@ -181,7 +181,7 @@ const guides: Guide[] = [
       },
       {
         heading: { cs: 'Odebrat obrázek z nástěnky', en: 'Remove a picture from the board' },
-        text: { cs: 'V režimu úprav najeďte na obrázek — zobrazí se ikona koše. Klikněte na ni. Obrázek zmizí z nástěnky, ale zůstane přiřazený ke snu.', en: 'In editing mode, hover over a picture — a bin icon will appear. Click it. The picture disappears from the board but stays with its dream.' },
+        text: { cs: 'V režimu úprav je v rohu každého obrázku ikona koše. Klikněte na ni. Obrázek zmizí z nástěnky, ale zůstane přiřazený ke snu.', en: 'In editing mode every picture has a bin icon in its corner. Click it. The picture disappears from the board but stays with its dream.' },
       },
       {
         heading: { cs: 'Dokončit úpravy', en: 'Finish editing' },

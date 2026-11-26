@@ -7,12 +7,15 @@ import { Button } from '@/components/ui/button';
 import { getCurrentStudent } from '@/lib/directus';
 import type { DreamBoardItem } from '@/types';
 import { useLocale } from '@/components/LocaleProvider';
+import { BOARD_RATIO } from '@/lib/dreamboard';
 
-type DragType = 'move' | 'resize-se' | 'resize-sw' | 'resize-ne' | 'resize-nw';
+type Corner = 'se' | 'sw' | 'ne' | 'nw';
+type DragType = 'move' | `resize-${Corner}`;
 
 interface DragState {
   itemId: string;
   type: DragType;
+  pointerId: number;
   startMouseX: number;
   startMouseY: number;
   startX: number;
@@ -21,13 +24,20 @@ interface DragState {
   startH: number;
 }
 
+const MIN_SIZE = 5; // % of board width
+
 export default function DreamBoardPage() {
   const { t, plural } = useLocale();
   const [items, setItems] = useState<DreamBoardItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const boardRef = useRef<HTMLDivElement>(null);
   const drag = useRef<DragState | null>(null);
+  const itemsRef = useRef<DreamBoardItem[]>([]);
+  itemsRef.current = items;
+  // Natural height/width of each photo, learned when it loads — resizing keeps these proportions
+  const ratios = useRef<Record<string, number>>({});
   const router = useRouter();
 
   useEffect(() => {
@@ -45,68 +55,89 @@ export default function DreamBoardPage() {
   }, [router]);
 
   const saveItem = useCallback(async (item: DreamBoardItem) => {
-    await fetch(`/api/directus/items/dream_board_items/${item.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ x: item.x, y: item.y, width: item.width, height: item.height, z_index: item.z_index }),
-    });
+    const round = (n: number) => Math.round(n * 100) / 100;
+    try {
+      const res = await fetch(`/api/directus/items/dream_board_items/${item.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ x: round(item.x), y: round(item.y), width: round(item.width), height: round(item.height), z_index: item.z_index }),
+      });
+      setSaveError(!res.ok);
+    } catch {
+      setSaveError(true);
+    }
   }, []);
 
-  const startDrag = (e: React.MouseEvent, itemId: string, type: DragType) => {
-    if (!isEditing) return;
+  // Pointer events work for mouse, finger and pen alike
+  const startDrag = (e: React.PointerEvent, itemId: string, type: DragType) => {
+    if (!isEditing || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault();
     e.stopPropagation();
-    const item = items.find(i => i.id === itemId)!;
+    const item = items.find(i => i.id === itemId);
+    if (!item) return;
     const maxZ = Math.max(0, ...items.map(i => i.z_index));
     setItems(prev => prev.map(i => i.id === itemId ? { ...i, z_index: maxZ + 1 } : i));
     drag.current = {
-      itemId, type,
+      itemId, type, pointerId: e.pointerId,
       startMouseX: e.clientX, startMouseY: e.clientY,
       startX: item.x, startY: item.y, startW: item.width, startH: item.height,
     };
   };
 
-  const onMouseMove = useCallback((e: MouseEvent) => {
-    if (!drag.current || !boardRef.current) return;
+  const onPointerMove = useCallback((e: PointerEvent) => {
+    const d = drag.current;
+    if (!d || e.pointerId !== d.pointerId || !boardRef.current) return;
+    e.preventDefault();
     const bw = boardRef.current.offsetWidth;
     const bh = boardRef.current.offsetHeight;
-    const dx = ((e.clientX - drag.current.startMouseX) / bw) * 100;
-    const dy = ((e.clientY - drag.current.startMouseY) / bh) * 100;
-    const { itemId, type, startX, startY, startW, startH } = drag.current;
+    const dx = ((e.clientX - d.startMouseX) / bw) * 100;
+    const dy = ((e.clientY - d.startMouseY) / bh) * 100;
+    const { itemId, type, startX, startY, startW, startH } = d;
 
     setItems(prev => prev.map(item => {
       if (item.id !== itemId) return item;
-      switch (type) {
-        case 'move':
-          return { ...item, x: Math.max(0, Math.min(100 - item.width, startX + dx)), y: Math.max(0, startY + dy) };
-        case 'resize-se':
-          return { ...item, width: Math.max(5, startW + dx), height: Math.max(5, startH + dy) };
-        case 'resize-sw':
-          return { ...item, x: Math.max(0, startX + dx), width: Math.max(5, startW - dx), height: Math.max(5, startH + dy) };
-        case 'resize-ne':
-          return { ...item, y: startY + dy, width: Math.max(5, startW + dx), height: Math.max(5, startH - dy) };
-        case 'resize-nw':
-          return { ...item, x: Math.max(0, startX + dx), y: startY + dy, width: Math.max(5, startW - dx), height: Math.max(5, startH - dy) };
-        default: return item;
+      if (type === 'move') {
+        return {
+          ...item,
+          x: Math.max(0, Math.min(100 - item.width, startX + dx)),
+          y: Math.max(0, Math.min(100 - item.height, startY + dy)),
+        };
       }
+      // Resize from a corner, keeping the photo's proportions (so it can never get squashed)
+      const corner = type.slice(7) as Corner;
+      const ratio = ratios.current[itemId] ?? (startH * bh) / (startW * bw);
+      const grow = corner === 'se' || corner === 'ne' ? dx : -dx;
+      const maxW = corner === 'se' || corner === 'ne' ? 100 - startX : startX + startW;
+      const width = Math.max(MIN_SIZE, Math.min(maxW, startW + grow));
+      const height = (width * bw * ratio) / bh;
+      return {
+        ...item,
+        width,
+        height,
+        x: corner === 'sw' || corner === 'nw' ? startX + startW - width : startX,
+        y: Math.max(0, corner === 'ne' || corner === 'nw' ? startY + startH - height : startY),
+      };
     }));
   }, []);
 
-  const onMouseUp = useCallback(() => {
-    if (!drag.current) return;
-    const item = items.find(i => i.id === drag.current!.itemId);
-    if (item) saveItem(item);
+  const onPointerUp = useCallback((e: PointerEvent) => {
+    const d = drag.current;
+    if (!d || e.pointerId !== d.pointerId) return;
     drag.current = null;
-  }, [items, saveItem]);
+    const item = itemsRef.current.find(i => i.id === d.itemId);
+    if (item) saveItem(item); // also saves the raised z-index after a plain tap
+  }, [saveItem]);
 
   useEffect(() => {
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('pointermove', onPointerMove, { passive: false });
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
     return () => {
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
     };
-  }, [onMouseMove, onMouseUp]);
+  }, [onPointerMove, onPointerUp]);
 
   const removeFromBoard = async (id: string) => {
     await fetch(`/api/directus/items/dream_board_items/${id}`, {
@@ -127,7 +158,7 @@ export default function DreamBoardPage() {
 
   return (
     <div className="bg-gray-950 min-h-screen">
-      <div className="sticky top-0 z-[1000] flex items-center gap-3 px-4 py-3 bg-gray-900/95 backdrop-blur border-b border-gray-800">
+      <div className="sticky top-0 z-[1000] flex flex-wrap items-center gap-3 px-4 py-3 bg-gray-900/95 backdrop-blur border-b border-gray-800">
         <Button variant="ghost" size="sm" onClick={() => router.back()} className="text-white hover:bg-gray-800">
           <ArrowLeft className="h-4 w-4 mr-2" />
           {t('Zpět', 'Back')}
@@ -160,17 +191,25 @@ export default function DreamBoardPage() {
 
       {isEditing && (
         <div className="bg-blue-900/40 border-b border-blue-700/50 px-4 py-2 text-blue-300 text-sm text-center">
-          {t('Režim úprav — přetahujte obrázky, měňte jejich velikost tažením za rohy nebo je odeberte pomocí koše', 'Edit mode — drag pictures around, resize them by dragging the corners, or remove them with the bin')}
+          {t(
+            'Režim úprav — obrázek přesuneš tažením (myší i prstem), velikost změníš tažením za bílé kolečko v rohu a koš ho z nástěnky odebere.',
+            'Edit mode — drag a picture to move it (mouse or finger), drag a white corner dot to resize it, and use the bin to remove it from the board.',
+          )}
+        </div>
+      )}
+      {saveError && (
+        <div className="bg-amber-900/50 border-b border-amber-700/50 px-4 py-2 text-amber-200 text-sm text-center">
+          {t('Změnu se nepodařilo uložit. Zkontroluj připojení a zkus to znovu.', 'The change could not be saved. Check your connection and try again.')}
         </div>
       )}
 
       <div
         ref={boardRef}
-        className={`relative w-full select-none overflow-hidden ${isEditing ? '' : 'overflow-y-auto'}`}
-        style={{ height: '300vh', background: 'linear-gradient(135deg, #0f0c29, #302b63, #24243e)' }}
+        className="relative w-full select-none overflow-hidden"
+        style={{ aspectRatio: `1 / ${BOARD_RATIO}`, background: 'linear-gradient(135deg, #0f0c29, #302b63, #24243e)' }}
       >
         {items.length === 0 && (
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="absolute inset-0 flex items-start justify-center pt-32 pointer-events-none">
             <div className="text-center text-gray-500">
               <div className="text-6xl mb-4">✨</div>
               <p className="text-xl font-light">{t('Nástěnka je prázdná', 'The board is empty')}</p>
@@ -182,16 +221,18 @@ export default function DreamBoardPage() {
         {items.map(item => (
           <div
             key={item.id}
-            className={`absolute ${isEditing ? 'group cursor-move' : ''}`}
+            className={`absolute ${isEditing ? 'cursor-move ring-1 ring-white/30' : ''}`}
             style={{
               left: `${item.x}%`,
               top: `${item.y}%`,
               width: `${item.width}%`,
               height: `${item.height}%`,
               zIndex: item.z_index,
+              touchAction: isEditing ? 'none' : undefined, // let a finger drag instead of scrolling the page
             }}
-            onMouseDown={isEditing ? (e) => startDrag(e, item.id, 'move') : undefined}
+            onPointerDown={isEditing ? (e) => startDrag(e, item.id, 'move') : undefined}
           >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`/api/asset/${item.file_id}?width=1200&quality=80&format=webp`}
               alt=""
@@ -200,29 +241,36 @@ export default function DreamBoardPage() {
               loading={item.y < 35 ? 'eager' : 'lazy'}
               decoding="async"
               style={{ display: 'block' }}
+              onLoad={e => {
+                const img = e.currentTarget;
+                if (img.naturalWidth) ratios.current[item.id] = img.naturalHeight / img.naturalWidth;
+              }}
             />
 
             {isEditing && (
               <>
                 <button
-                  className="absolute top-1 right-1 p-1.5 bg-black/70 rounded text-white opacity-0 group-hover:opacity-100 transition-opacity"
-                  onMouseDown={e => e.stopPropagation()}
+                  className="absolute top-1 right-1 p-2 bg-black/70 rounded text-white hover:bg-black/90"
+                  style={{ touchAction: 'manipulation' }}
+                  onPointerDown={e => e.stopPropagation()}
                   onClick={() => removeFromBoard(item.id)}
                   title={t('Odebrat z nástěnky', 'Remove from board')}
+                  aria-label={t('Odebrat z nástěnky', 'Remove from board')}
                 >
-                  <Trash2 className="h-3 w-3" />
+                  <Trash2 className="h-4 w-4" />
                 </button>
 
                 {(['se', 'sw', 'ne', 'nw'] as const).map(corner => (
                   <div
                     key={corner}
-                    className={`absolute w-3 h-3 bg-white border-2 border-blue-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity
-                      ${corner === 'se' ? 'bottom-0 right-0 cursor-se-resize' : ''}
-                      ${corner === 'sw' ? 'bottom-0 left-0 cursor-sw-resize' : ''}
-                      ${corner === 'ne' ? 'top-0 right-0 cursor-ne-resize' : ''}
-                      ${corner === 'nw' ? 'top-0 left-0 cursor-nw-resize' : ''}
+                    className={`absolute h-5 w-5 rounded-full border-2 border-blue-500 bg-white shadow
+                      ${corner === 'se' ? '-bottom-2 -right-2 cursor-se-resize' : ''}
+                      ${corner === 'sw' ? '-bottom-2 -left-2 cursor-sw-resize' : ''}
+                      ${corner === 'ne' ? '-top-2 -right-2 cursor-ne-resize' : ''}
+                      ${corner === 'nw' ? '-top-2 -left-2 cursor-nw-resize' : ''}
                     `}
-                    onMouseDown={e => { e.stopPropagation(); startDrag(e, item.id, `resize-${corner}`); }}
+                    style={{ touchAction: 'none' }}
+                    onPointerDown={e => startDrag(e, item.id, `resize-${corner}`)}
                   />
                 ))}
               </>

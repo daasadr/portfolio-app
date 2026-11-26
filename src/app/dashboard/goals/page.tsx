@@ -36,6 +36,7 @@ import { getCurrentStudent, directus, readItems, createItem, updateItem, deleteI
 import type { Student, PersonalGoal, Dream, GoalType, DreamBoardItem } from '@/types';
 import { loadDraft, discardDraft, useDraftAutosave } from '@/lib/drafts';
 import { optimizeImage } from '@/lib/image-optimize';
+import { heightForWidth, imageSize } from '@/lib/dreamboard';
 import { notifyAchievementsChanged } from '@/components/achievements/AchievementShelf';
 import { DraftNotice, DraftHint } from '@/components/DraftNotice';
 import { useLocale } from '@/components/LocaleProvider';
@@ -376,6 +377,8 @@ export default function GoalsPage() {
           const uploadJson = await uploadRes.json();
           const file_id = uploadJson.data?.id;
           if (!file_id) continue;
+          // Frame in the photo's own proportions, so it is not squashed on the board
+          const size = await imageSize(compressed);
 
           const itemRes = await fetch('/api/directus/items/dream_board_items', {
             method: 'POST',
@@ -387,7 +390,7 @@ export default function GoalsPage() {
               x: 5 + (i * 5) % 60,
               y: 5 + (i * 8) % 80,
               width: 20,
-              height: 15,
+              height: size ? heightForWidth(20, size.w, size.h) : 15,
               z_index: i + 1,
               on_board: false,
             }),
