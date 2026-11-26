@@ -248,3 +248,46 @@ input[type="password"]::-ms-clear {
 @media (max-width: 640px) {
   .pp-gallery[data-count="8"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ── Dream board styles: decorative layers ───────────────────────────────── */
+@keyframes pp-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.55) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.1) rotate(45deg); }
+}
+@keyframes pp-drift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(14px); }
+}
+.pp-sparkle {
+  position: absolute;
+  background: radial-gradient(circle, #ffffff 0%, #fff6c2 35%, rgba(246, 226, 122, 0) 70%);
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  filter: drop-shadow(0 0 6px rgba(255, 244, 200, 0.9));
+  animation: pp-twinkle 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.pp-star {
+  position: absolute;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.8);
+  animation: pp-twinkle 4s ease-in-out infinite;
+  pointer-events: none;
+}
+.pp-cloud {
+  position: absolute;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.75);
+  filter: blur(6px);
+  animation: pp-drift 18s ease-in-out infinite;
+  pointer-events: none;
+}
+.pp-leaf {
+  position: absolute;
+  opacity: 0.35;
+  pointer-events: none;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-sparkle, .pp-star, .pp-cloud { animation: none; }
+}

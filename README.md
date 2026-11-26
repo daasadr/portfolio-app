@@ -12,7 +12,8 @@ Běží na **https://portfolioparadise.eu**. Aplikace je česky i anglicky (pře
   s vlastními barvami a pozadím. Každá stránka je soukromá, nebo sdílená.
 - **Čtenářský deník**: přečtené knihy jako hromádka knížek. Každý zápis má obsah, názor a poznámky
   a žák si u každé knihy vybere, jestli ji uvidí učitel.
-- **Osobní cíle a sny**: krátkodobé, dlouhodobé a celoživotní cíle, sny s obrázky a **nástěnka snů**.
+- **Osobní cíle a sny**: krátkodobé, dlouhodobé a celoživotní cíle, sny s obrázky a **nástěnka snů**
+  (ovládání myší i prstem, automatické uspořádání do koláže, styly jako Luxus, Polaroid nebo Vesmír).
 - **Kalendář**: plány, události, termíny a reflexe po dnech.
 - **Světoběžník a bobříci**: sedmidenní výzvy (pomáhání doma, dělání radosti, péče o přírodu)
   s oslavou a pochvalou při splnění.
@@ -88,6 +89,7 @@ docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node direct
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-custom-question.mjs
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-reactions.mjs
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-news.mjs
+docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-preferences.mjs
 ```
 
 Nastavení Directusu (kolekce, oprávnění) popisuje [docs/DIRECTUS_SETUP.md](docs/DIRECTUS_SETUP.md).

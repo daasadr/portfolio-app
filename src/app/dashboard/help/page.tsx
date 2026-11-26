@@ -176,6 +176,14 @@ const guides: Guide[] = [
         text: { cs: 'V režimu úprav má každý obrázek v rozích bílá kolečka. Chyťte kolečko a táhněte — obrázek se zvětší nebo zmenší a zachová si svůj tvar, takže se nezdeformuje.', en: 'In editing mode every picture has white dots in its corners. Grab a dot and drag — the picture grows or shrinks and keeps its shape, so it never gets squashed.' },
       },
       {
+        heading: { cs: 'Uspořádat jedním kliknutím ✨', en: 'Arrange with one click ✨' },
+        text: { cs: 'V režimu úprav je tlačítko „Uspořádat“. Poskládá všechny obrázky do úhledné koláže — každá fotka si zachová svůj tvar a nic se nepřekrývá. Pak je můžete dál posouvat podle sebe.', en: 'In editing mode there is an "Arrange" button. It lays all pictures out in a neat collage — every photo keeps its shape and nothing overlaps. You can then move them around as you like.' },
+      },
+      {
+        heading: { cs: 'Styly nástěnky 🎨', en: 'Board styles 🎨' },
+        text: { cs: 'Tlačítkem „Styl“ vyberete vzhled: 💎 Luxus (zlaté rámečky a třpyt diamantů), 📸 Polaroid, 🌌 Vesmír, ☁️ Pastelové sny, 🌿 Příroda nebo 📌 Korková nástěnka. Volbou „Bez stylu“ se vrátíte k původní tmavé nástěnce. Styl si aplikace pamatuje.', en: 'Use the "Style" button to pick a look: 💎 Luxury (golden frames and sparkling diamonds), 📸 Polaroid, 🌌 Cosmos, ☁️ Pastel dreams, 🌿 Nature or 📌 Cork board. "No style" takes you back to the original dark board. The app remembers your choice.' },
+      },
+      {
         heading: { cs: 'Vrstvení obrázků přes sebe', en: 'Layering pictures' },
         text: { cs: 'Obrázky se mohou překrývat. Kliknutím na obrázek ho přesunete do popředí (nad ostatní).', en: 'Pictures can overlap. Click a picture to bring it to the front (on top of the others).' },
       },

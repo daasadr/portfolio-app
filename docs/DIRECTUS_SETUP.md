@@ -56,6 +56,8 @@ docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node direct
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-reactions.mjs
 # Novinky (kolekce page_views)
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-news.mjs
+# Osobní nastavení, např. styl nástěnky snů (pole students.preferences)
+docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-preferences.mjs
 ```
 
 > **Pozor na chybějící pole.** Když aplikace pošle pole, které v kolekci neexistuje, Directus ho
