@@ -87,8 +87,9 @@ Na serveru ve složce projektu:
 ```
 
 `deploy.sh` si před nasazením uloží předchozí image, takže jde vrátit (příkaz vypíše na konci).
-Porty Directusu (8058) a aplikace (3004) nejsou zvenku dostupné, ven jde jen nginx. Pozor: nginx
-publikuje Directus na `api.portfolioparadise.eu`, viz bezpečnost v [docs/DIRECTUS_SETUP.md](docs/DIRECTUS_SETUP.md).
+Porty Directusu (8058) a aplikace (3004) nejsou zvenku dostupné, ven jde jen nginx s webem. Directus je
+zvenku zavřený (`api.portfolioparadise.eu` vrací 403); do administrace se chodí přes Tailscale a SSH tunel,
+viz [docs/DIRECTUS_SETUP.md](docs/DIRECTUS_SETUP.md).
 
 **Jednorázové skripty pro Directus** (spouštějí se jednou, opakované spuštění nevadí):
 

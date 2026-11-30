@@ -1,7 +1,7 @@
 # Nastavení Directusu
 
 Portfolio Paradise používá **Directus 11** jako backend. Directus běží zvlášť (na serveru na portu 8058,
-zvenku přes `api.portfolioparadise.eu`, viz Bezpečnost serveru) a aplikace s ním mluví dvěma způsoby:
+jen pro `127.0.0.1`; zvenku je zavřený, viz Bezpečnost serveru) a aplikace s ním mluví dvěma způsoby:
 
 1. **Přes proxy `/api/directus/...`**: prohlížeč žáka posílá požadavky s jeho přihlášením. Proxy pustí
    jen kolekce označené „proxy“ a sama omezí čtení, úpravy i mazání na vlastní záznamy žáka. Navíc platí
@@ -123,15 +123,20 @@ server, a vypne žákům App Access. Systémových kolekcí (kromě `directus_fi
 V `.env` aplikace má být `DIRECTUS_URL=http://localhost:8058` (kontejner běží v síti `host`). Prohlížeč
 s Directusem nemluví nikdy — vše jde přes server aplikace — takže veřejná adresa Directusu potřeba není.
 
-- **Directus je veřejně dostupný přes `https://api.portfolioparadise.eu`** (nginx ho tam publikuje kvůli
-  administraci). Kdokoli s účtem se tam může přihlásit svým e-mailem a heslem a pak platí **jen
-  oprávnění policy Student**, ne kontroly aplikace. Proto musí mít policy Student u každé kolekce filtr
-  na vlastní záznamy (tabulka výše) a nesmí mít přístup k serverovým kolekcím. Bezpečnější varianta:
-  subdoménu `api` v nginx omezit (povolené IP adresy nebo heslo), nebo ji úplně vypnout a do administrace
-  chodit přes SSH tunel: `ssh -L 8058:localhost:8058 root@<server>`, pak `http://localhost:8058`.
-  Aplikace sama veřejnou adresu nepotřebuje, pokud má v `.env` `DIRECTUS_URL=http://localhost:8058`.
-- Proxy aplikace (`/api/directus`) vlastnictví hlídá sama (čtení, úpravy, mazání i soubory), takže uvnitř
-  aplikace žák cizí data nevidí ani při chybně nastavené policy. Na přímý přístup přes `api.` to ale nemá vliv.
+- **Directus je zvenku zavřený** (od 30. 11. 2026). Blok `api.portfolioparadise.eu` v nginx
+  (`/etc/nginx/sites-available/portfolioparadise`) vrací 403; záloha původní verze je
+  `/root/portfolioparadise.nginx.zaloha`. SSH na veřejné IP je také zavřené — na server se chodí přes
+  **Tailscale**.
+- **Administrace Directusu** přes SSH tunel z vlastního počítače (Tailscale musí běžet):
+  `ssh -L 8058:localhost:8058 dasauser@box-4h2q.taildafd82.ts.net`, pak v prohlížeči
+  `http://localhost:8058/admin`. Okno se SSH nechte otevřené, dokud administraci používáte.
+- Aplikace mluví s Directusem jen přes `DIRECTUS_URL=http://localhost:8058`. Veřejnou adresu nepotřebuje;
+  `PUBLIC_URL` v nastavení Directusu může zůstat (slouží jen pro odkazy).
+- Proxy aplikace (`/api/directus`) vlastnictví hlídá sama (čtení, úpravy, mazání i soubory), takže žák cizí
+  data nevidí ani při chybně nastavené policy. Policy Student je navíc zúžená skriptem
+  `directus-secure-student-policy.mjs`. U kolekcí aplikace (portfolio, cíle, sny…) zatím chybí vazba
+  `student_id` → `students`, takže filtr „jen vlastní“ v Directusu nastavit nejde — to je druhá pojistka
+  na později, první (proxy + zavřený Directus) platí.
 - Porty Directusu (8058) a aplikace (3004) jsou dostupné jen z `localhost`.
 - Doporučené proměnné Directusu: `FILES_MAX_UPLOAD_SIZE` (např. `30mb`, aplikace víc nedovolí),
   `FILES_MIME_TYPE_ALLOW_LIST` (obrázky, video, zvuk, PDF a kancelářské dokumenty) a `RATE_LIMITER_ENABLED=true`.
