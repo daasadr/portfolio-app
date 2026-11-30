@@ -53,6 +53,7 @@ export default function RegisterPage() {
   const [securityAnswer, setSecurityAnswer] = useState('');
   const [securityQuestionText, setSecurityQuestionText] = useState('');
   const [consentAccepted, setConsentAccepted] = useState(false);
+  const [isParent, setIsParent] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
@@ -106,7 +107,7 @@ export default function RegisterPage() {
     setIsLoading(true);
     setError('');
     try {
-      await register(formData.email, formData.password, formData.firstName, formData.lastName, securityQuestion, securityAnswer, securityQuestionText);
+      await register(formData.email, formData.password, formData.firstName, formData.lastName, securityQuestion, securityAnswer, securityQuestionText, isParent);
       router.push('/dashboard');
     } catch (err) {
       setError(err instanceof Error ? err.message : t('Chyba při registraci. Zkuste to znovu.', 'Sign-up failed. Please try again.'));
@@ -244,6 +245,23 @@ export default function RegisterPage() {
                 onAnswer={setSecurityAnswer}
               />
             </div>
+
+            {/* Rodičovský účet */}
+            <label className="flex items-start gap-3 cursor-pointer rounded-lg border border-indigo-100 bg-indigo-50/50 p-3">
+              <input
+                type="checkbox"
+                checked={isParent}
+                onChange={e => setIsParent(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-gray-300 accent-indigo-600 flex-shrink-0"
+              />
+              <span className="text-xs text-gray-700 leading-relaxed">
+                <strong>{t('Registruji se jako rodič', "I'm registering as a parent")}</strong>
+                <span className="block text-gray-500">
+                  {t('Uvidíte portfolio a přátele svých dětí a nastavíte rodičovská pravidla. Dítě si vytváří vlastní účet.',
+                    "You will see your children's portfolios and friends and set parental rules. Your child creates their own account.")}
+                </span>
+              </span>
+            </label>
 
             {/* Souhlas se zpracováním osobních údajů (GDPR čl. 6) */}
             <label className="flex items-start gap-3 cursor-pointer group">

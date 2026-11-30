@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requestT } from '@/lib/i18n-server';
+import { isVisibility } from '@/lib/visibility';
+import { visibilityAllowed } from '@/lib/guardian-server';
 
 // Internal Directus URL — not accessible from the browser, only from the server
 const directusUrl = process.env.DIRECTUS_URL ?? process.env.NEXT_PUBLIC_DIRECTUS_URL!;
@@ -185,6 +187,20 @@ async function handle(request: NextRequest, { params }: { params: Promise<{ path
     }
     // New items must name their owner; updates may not move an item to someone else
     if (!studentIdsAreOwn(payload, caller.studentId, method === 'POST')) return forbidden();
+
+    // Parental settings: a child may only use the visibility levels their parent allows
+    const items = Array.isArray(payload) ? payload : [payload];
+    if (collection === 'portfolio_pages') {
+      for (const item of items) {
+        const v = (item as { visibility?: unknown })?.visibility;
+        if (v !== undefined && !(isVisibility(v) && (await visibilityAllowed(caller.studentId, v)))) {
+          return NextResponse.json({ message: t('Tuhle viditelnost ti rodič nepovolil.', "Your parent hasn't allowed this visibility.") }, { status: 403 });
+        }
+      }
+    }
+    if (collection === 'shared_links' && method === 'POST' && !(await visibilityAllowed(caller.studentId, 'shared'))) {
+      return NextResponse.json({ message: t('Sdílecí odkazy ti rodič nepovolil.', "Your parent hasn't allowed share links.") }, { status: 403 });
+    }
   }
 
   if (!id) {

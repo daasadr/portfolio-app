@@ -24,9 +24,9 @@ export async function POST(request: NextRequest) {
   }
   try {
     // isTeacher is intentionally excluded — teacher accounts are created by admins only (C1)
-    const { email, password, firstName, lastName, securityQuestion, securityQuestionText, securityAnswer } = await request.json() as {
+    const { email, password, firstName, lastName, securityQuestion, securityQuestionText, securityAnswer, isParent } = await request.json() as {
       email: string; password: string; firstName: string; lastName: string;
-      securityQuestion?: number; securityQuestionText?: string; securityAnswer?: string;
+      securityQuestion?: number; securityQuestionText?: string; securityAnswer?: string; isParent?: boolean;
     };
 
     // Validate the question before creating the account, so a bad choice does not leave a half-made user
@@ -72,6 +72,8 @@ export async function POST(request: NextRequest) {
         first_name: firstName,
         last_name: lastName,
         is_teacher: false,
+        // Parent accounts are safe to self-register: a parent only gets access to a child through the child's own one-time code
+        ...(isParent === true && { is_parent: true }),
         ...(choice?.ok && { security_question: choice.security_question }),
         ...(choice?.ok && customReady && { security_question_text: choice.security_question_text }),
         ...(hashedAnswer && { security_answer: hashedAnswer }),

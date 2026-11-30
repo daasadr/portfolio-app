@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useLocale } from '@/components/LocaleProvider';
 import { VISIBILITY, VISIBILITY_LEVELS, normalizeVisibility, type Visibility } from '@/lib/visibility';
 
-export type PersonRelation = 'teacher' | 'pupil' | 'friend';
+export type PersonRelation = 'teacher' | 'pupil' | 'friend' | 'parent' | 'child';
 export interface Person { id: string; name: string; relations: PersonRelation[] }
 
 /** Small "🎓 My teachers" style label. */
@@ -17,6 +17,20 @@ export function VisibilityBadge({ value, className = '' }: { value: unknown; cla
       <span aria-hidden>{v.emoji}</span>{t(v.label)}
     </span>
   );
+}
+
+/** Visibility levels I may use (parental settings); all levels when there is no parent. */
+export function useAllowedVisibility(): Visibility[] {
+  const [allowed, setAllowed] = useState<Visibility[]>([...VISIBILITY_LEVELS]);
+  useEffect(() => {
+    fetch('/api/guardian/link', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then((d: { available?: boolean; settings?: { allowed_visibility?: Visibility[] } } | null) => {
+        if (d?.available && d.settings?.allowed_visibility?.length) setAllowed(d.settings.allowed_visibility);
+      })
+      .catch(() => {});
+  }, []);
+  return allowed;
 }
 
 /** Everyone I am connected with — teachers, pupils, friends. */
@@ -32,6 +46,8 @@ export function usePeople() {
 }
 
 function relationLabel(rel: PersonRelation[], t: (cs: string, en: string) => string) {
+  if (rel.includes('parent')) return t('rodič', 'parent');
+  if (rel.includes('child')) return t('dítě', 'child');
   if (rel.includes('teacher')) return t('učitel', 'teacher');
   if (rel.includes('pupil')) return t('žák', 'pupil');
   return t('přítel', 'friend');
@@ -47,6 +63,7 @@ export function VisibilityPicker({ value, onChange, selected, onSelectedChange }
   selected: string[];
   onSelectedChange: (ids: string[]) => void;
 }) {
+  const allowed = useAllowedVisibility();
   const { t } = useLocale();
   const people = usePeople();
   const toggle = (id: string) =>
@@ -55,7 +72,7 @@ export function VisibilityPicker({ value, onChange, selected, onSelectedChange }
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2" role="radiogroup">
-        {VISIBILITY_LEVELS.map(level => {
+        {VISIBILITY_LEVELS.filter(level => allowed.includes(level) || level === value).map(level => {
           const v = VISIBILITY[level];
           const active = value === level;
           return (
@@ -75,6 +92,12 @@ export function VisibilityPicker({ value, onChange, selected, onSelectedChange }
         })}
       </div>
       <p className="text-xs text-gray-500">{t(VISIBILITY[value].hint)}</p>
+      {!allowed.includes(value) && (
+        <p className="text-xs text-amber-700">{t('Tuhle možnost ti rodič nepovolil — vyber prosím jinou.', "Your parent hasn't allowed this option — please choose another.")}</p>
+      )}
+      {allowed.length < VISIBILITY_LEVELS.length && allowed.includes(value) && (
+        <p className="text-[11px] text-gray-400">{t('Některé možnosti skryl rodič v rodičovských nastaveních.', 'Some options are hidden by a parent in the parental settings.')}</p>
+      )}
 
       {value === 'selected' && (
         <div className="rounded-lg border border-amber-200 bg-amber-50/60 p-3">

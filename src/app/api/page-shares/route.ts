@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getTokenFromRequest } from '@/lib/auth-server';
 import { requestT } from '@/lib/i18n-server';
+import { visibilityAllowed } from '@/lib/guardian-server';
 
 const directusUrl = process.env.DIRECTUS_URL ?? process.env.NEXT_PUBLIC_DIRECTUS_URL!;
 const adminToken = process.env.DIRECTUS_ADMIN_TOKEN!;
@@ -94,6 +95,10 @@ export async function POST(request: NextRequest) {
   const { data: page } = await pageRes.json() as { data: { id: string; student_id: string } };
   if (String(page.student_id) !== String(student.id)) {
     return NextResponse.json({ message: t('Nemáte oprávnění sdílet tuto stránku', 'You do not have permission to share this page') }, { status: 403 });
+  }
+
+  if (!(await visibilityAllowed(student.id, 'selected'))) {
+    return NextResponse.json({ message: t('Sdílení s vybranými lidmi ti rodič nepovolil.', "Your parent hasn't allowed sharing with selected people.") }, { status: 403 });
   }
 
   // Zkontroluj duplicitu

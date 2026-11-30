@@ -9,6 +9,8 @@ export interface Student {
   avatar?: string;
   date_of_birth?: string;
   is_teacher?: boolean;
+  /** parent account — sees "My children" */
+  is_parent?: boolean;
   created_at: string;
   updated_at: string;
 }

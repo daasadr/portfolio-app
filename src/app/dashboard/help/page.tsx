@@ -9,6 +9,7 @@ import {
   BookOpen,
   BookMarked,
   Heart,
+  Baby,
   Calendar,
   Share2,
   Building2,
@@ -315,6 +316,31 @@ const guides: Guide[] = [
     tips: [
       { cs: 'Používejte kalendář pro plánování učení, kroužků nebo termínů odevzdání úkolů.', en: 'Use the calendar to plan your learning, after-school clubs or homework deadlines.' },
       { cs: 'Reflexe v kalendáři vám pomůže zapamatovat si, co jste se naučili nebo zažili.', en: 'Reflections in the calendar help you remember what you\'ve learnt or experienced.' },
+    ],
+  },
+  {
+    id: 'parents',
+    icon: <Baby className="h-6 w-6" />,
+    title: { cs: 'Pro rodiče 👪', en: 'For parents 👪' },
+    subtitle: { cs: 'Propojení s dítětem a rodičovská nastavení', en: 'Connecting to your child and parental settings' },
+    color: 'from-indigo-400 to-violet-500',
+    steps: [
+      {
+        heading: { cs: 'Rodičovský účet', en: 'Parent account' },
+        text: { cs: 'Při registraci zaškrtněte „Registruji se jako rodič“, nebo už existující účet přepněte v Nastavení → Rodina → „Jsem rodič“. V menu se objeví „Moje děti“. Rodičem může být i učitel.', en: 'Tick "I\'m registering as a parent" when signing up, or switch an existing account in Settings → Family → "I am a parent". "My children" appears in the menu. A teacher can be a parent too.' },
+      },
+      {
+        heading: { cs: 'Propojení s dítětem', en: 'Connecting to your child' },
+        text: { cs: 'Dítě si ve svém účtu v Nastavení → Rodina vytvoří rodičovský kód (např. RP-4F7KQ2, platí 24 hodin). Vy ho zadáte v „Moje děti“ → „Propojit dítě“. Kód jde použít jen jednou.', en: 'Your child creates a parent code in their own account under Settings → Family (e.g. RP-4F7KQ2, valid for 24 hours). You type it in under "My children" → "Connect a child". The code works only once.' },
+      },
+      {
+        heading: { cs: 'Co rodič vidí a může', en: 'What a parent sees and can do' },
+        text: { cs: 'Portfolio dítěte (stránky, které ukazuje učitelům), jeho přátele a rozjednané žádosti. Přátelství dítěte můžete ukončit. Novinky z portfolia dítěte hlásí zvoneček 🔔.', en: 'Your child\'s portfolio (the pages they show to teachers), their friends and pending requests. You can end your child\'s friendships. News from your child\'s portfolio appears under the bell 🔔.' },
+      },
+      {
+        heading: { cs: 'Rodičovská nastavení', en: 'Parental settings' },
+        text: { cs: 'U každého dítěte můžete zapnout „Nová přátelství musím schválit“ — přátelství pak začne platit až po vašem potvrzení. A můžete vybrat, komu smí dítě stránky ukazovat (např. zakázat 🔗 Kdokoli s odkazem). Stránky, které už zakázanou možnost mají, se přepnou na 🔒 Jen já.', en: 'For each child you can switch on "I must approve new friendships" — a friendship then starts only after you confirm it. And you can choose who the child may show pages to (e.g. turn off 🔗 Anyone with the link). Pages that already use a switched-off option become 🔒 Only me.' },
+      },
     ],
   },
   {

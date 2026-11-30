@@ -92,8 +92,8 @@ export default async function PrivacyPage() {
               <Li>
                 <strong>{t('Propojení a sdílení:', 'Connections and sharing:')}</strong>{' '}
                 {t(
-                  'propojení s učiteli, přátelé a žádosti o přátelství, váš kód přítele, komu jste stránku určili (👤 Vybraní lidé), členství v organizacích a skupinách v sekci Komunita a sdílecí odkazy, které vytvoříte.',
-                  'connections with teachers, friends and friend requests, your friend code, who you picked a page for (👤 Selected people), membership of organisations and groups in the Community section, and the share links you create.',
+                  'propojení s učiteli a rodiči, rodičovská nastavení, přátelé a žádosti o přátelství, váš kód přítele, komu jste stránku určili (👤 Vybraní lidé), členství v organizacích a skupinách v sekci Komunita a sdílecí odkazy, které vytvoříte.',
+                  'connections with teachers and parents, parental settings, friends and friend requests, your friend code, who you picked a page for (👤 Selected people), membership of organisations and groups in the Community section, and the share links you create.',
                 )}
               </Li>
               <Li>
@@ -142,6 +142,13 @@ export default async function PrivacyPage() {
                 {t(
                   'vidí vaše jméno, stránky, které mu ukazujete, a knihy ve čtenářském deníku, u kterých zaškrtnete „Ukázat učiteli“. Propojení vzniká jen s vaším souhlasem.',
                   'sees your name, the pages you show them and the reading-diary books for which you tick "Show my teacher". A connection only exists if you accept it.',
+                )}
+              </Li>
+              <Li>
+                <strong>{t('Rodič', 'A parent')}</strong>{' '}
+                {t(
+                  'se s účtem dítěte propojí jen jednorázovým kódem, který si dítě vytvoří ve svém účtu (platí 24 hodin). Propojený rodič vidí jméno dítěte, stránky, které dítě ukazuje učitelům, a jeho přátele. Může nastavit rodičovská pravidla: schvalování nových přátel a to, komu smí dítě stránky ukazovat. Dítě vidí, kdo je s ním propojený jako rodič a jaká pravidla platí.',
+                  'can only connect to a child\'s account with a one-time code the child creates in their own account (valid for 24 hours). A connected parent sees the child\'s name, the pages the child shows to teachers, and the child\'s friends. They can set parental rules: approving new friends and who the child may show pages to. The child can see who is connected as their parent and which rules apply.',
                 )}
               </Li>
               <Li>

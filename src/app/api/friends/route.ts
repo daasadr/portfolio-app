@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getStudentId, directusUrl, adminHeaders } from '@/lib/reading-diary-server';
 import { loadPeople } from '@/lib/reactions-server';
-import { ensureFriendCode, friendsSupported, friendshipsOf, normalizeFriendCode } from '@/lib/friends-server';
+import { acceptedState, ensureFriendCode, friendsSupported, friendshipsOf, normalizeFriendCode } from '@/lib/friends-server';
 import { isRateLimited } from '@/lib/security';
 import { requestT } from '@/lib/i18n-server';
 
@@ -33,6 +33,8 @@ export async function GET(request: NextRequest) {
     friends: live.filter(r => r.status === 'accepted').map(r => person(r, true)),
     incoming: live.filter(r => r.status === 'pending' && String(r.addressee_id) === String(me)).map(r => person(r, false)),
     outgoing: live.filter(r => r.status === 'pending' && String(r.requester_id) === String(me)).map(r => person(r, false)),
+    // Both said yes, a parent still has to approve
+    awaiting_guardian: live.filter(r => r.status === 'pending_guardian').map(r => person(r, false)),
   }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
@@ -63,18 +65,25 @@ export async function POST(request: NextRequest) {
   const now = new Date().toISOString();
 
   if (existing?.status === 'accepted') return NextResponse.json({ message: t(`Ty a ${name} už jste přátelé.`, `You and ${name} are already friends.`) }, { status: 409 });
+  if (existing?.status === 'pending_guardian') {
+    return NextResponse.json({ message: t('Přátelství už čeká na schválení rodičem.', 'This friendship is already waiting for a parent to approve it.') }, { status: 409 });
+  }
   if (existing?.status === 'pending' && String(existing.requester_id) === String(me)) {
     return NextResponse.json({ message: t(`Žádost už čeká, až ji ${name} přijme.`, `Your request is already waiting for ${name} to accept it.`) }, { status: 409 });
   }
   if (existing?.status === 'pending') {
     // They already asked me — sending my request means yes
-    await fetch(`${directusUrl}/items/friendships/${existing.id}`, { method: 'PATCH', headers: adminHeaders(), body: JSON.stringify({ status: 'accepted', responded_at: now }) });
-    return NextResponse.json({ message: t(`Hurá, ty a ${name} jste teď přátelé! 🎉`, `Hooray, you and ${name} are now friends! 🎉`), status: 'accepted' });
+    const state = await acceptedState(existing.requester_id, existing.addressee_id);
+    await fetch(`${directusUrl}/items/friendships/${existing.id}`, { method: 'PATCH', headers: adminHeaders(), body: JSON.stringify(state) });
+    return state.status === 'accepted'
+      ? NextResponse.json({ message: t(`Hurá, ty a ${name} jste teď přátelé! 🎉`, `Hooray, you and ${name} are now friends! 🎉`), status: 'accepted' })
+      : NextResponse.json({ message: t('Skvělé! Teď to ještě musí schválit rodič.', 'Great! Now a parent still needs to approve it.'), status: 'pending_guardian' });
   }
 
   const res = existing // declined earlier: ask again with the same row
     ? await fetch(`${directusUrl}/items/friendships/${existing.id}`, {
-        method: 'PATCH', headers: adminHeaders(), body: JSON.stringify({ requester_id: me, addressee_id: target.id, status: 'pending', responded_at: null }),
+        method: 'PATCH', headers: adminHeaders(),
+        body: JSON.stringify({ requester_id: me, addressee_id: target.id, status: 'pending', responded_at: null, requester_guardian_ok: null, addressee_guardian_ok: null }),
       })
     : await fetch(`${directusUrl}/items/friendships`, {
         method: 'POST', headers: adminHeaders(), body: JSON.stringify({ requester_id: me, addressee_id: target.id, status: 'pending' }),

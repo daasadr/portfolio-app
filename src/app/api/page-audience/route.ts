@@ -3,6 +3,7 @@ import { getStudentId, directusUrl, adminHeaders } from '@/lib/reading-diary-ser
 import { relationsOf } from '@/lib/page-access-server';
 import { PAGE_ID_RE } from '@/lib/reactions-server';
 import { requestT } from '@/lib/i18n-server';
+import { visibilityAllowed } from '@/lib/guardian-server';
 
 // "Vybraní lidé" — who a page is shared with directly (stored as page_shares rows).
 
@@ -38,9 +39,13 @@ export async function PUT(request: NextRequest) {
   if (!PAGE_ID_RE.test(pageId)) return NextResponse.json({ message: t('Neplatná data', 'Invalid data') }, { status: 400 });
   const page = await ownPage(pageId, me);
   if (!page) return NextResponse.json({ message: t('Nenalezeno', 'Not found') }, { status: 404 });
+  const wantsSome = Array.isArray(body.to_ids) && body.to_ids.length > 0;
+  if (wantsSome && !(await visibilityAllowed(me, 'selected'))) {
+    return NextResponse.json({ message: t('Sdílení s vybranými lidmi ti rodič nepovolil.', "Your parent hasn't allowed sharing with selected people.") }, { status: 403 });
+  }
 
   const rel = await relationsOf(me);
-  const allowed = new Set([...rel.teachers, ...rel.pupils, ...rel.friends]);
+  const allowed = new Set([...rel.teachers, ...rel.pupils, ...rel.friends, ...rel.parents, ...rel.children]);
   const wanted = new Set((Array.isArray(body.to_ids) ? body.to_ids : []).map(String).filter(id => allowed.has(id)));
 
   const existing = await currentShares(pageId, me);

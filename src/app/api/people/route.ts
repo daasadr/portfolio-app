@@ -4,7 +4,7 @@ import { relationsOf } from '@/lib/page-access-server';
 import { loadPeople } from '@/lib/reactions-server';
 import { requestT } from '@/lib/i18n-server';
 
-export type PersonRelation = 'teacher' | 'pupil' | 'friend';
+export type PersonRelation = 'teacher' | 'pupil' | 'friend' | 'parent' | 'child';
 
 // GET /api/people — everyone I am connected with (for "selected people" and the friend view)
 export async function GET(request: NextRequest) {
@@ -18,6 +18,8 @@ export async function GET(request: NextRequest) {
   rel.teachers.forEach(id => add(id, 'teacher'));
   rel.pupils.forEach(id => add(id, 'pupil'));
   rel.friends.forEach(id => add(id, 'friend'));
+  rel.parents.forEach(id => add(id, 'parent'));
+  rel.children.forEach(id => add(id, 'child'));
 
   const names = await loadPeople([...relationOf.keys()]);
   const people = [...relationOf]

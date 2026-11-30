@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getStudentId, directusUrl, adminHeaders } from '@/lib/reading-diary-server';
-import { removeDirectShares, type FriendshipRow } from '@/lib/friends-server';
+import { acceptedState, removeDirectShares, type FriendshipRow } from '@/lib/friends-server';
 import { isValidId } from '@/lib/security';
 import { requestT } from '@/lib/i18n-server';
 
@@ -24,12 +24,12 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const { action } = await request.json().catch(() => ({})) as { action?: string };
   if (action !== 'accept' && action !== 'decline') return NextResponse.json({ message: t('Neplatná akce', 'Invalid action') }, { status: 400 });
 
-  const res = await fetch(`${directusUrl}/items/friendships/${id}`, {
-    method: 'PATCH', headers: adminHeaders(),
-    body: JSON.stringify({ status: action === 'accept' ? 'accepted' : 'declined', responded_at: new Date().toISOString() }),
-  });
+  const next = action === 'accept'
+    ? await acceptedState(row.requester_id, row.addressee_id) // may need a parent's OK first
+    : { status: 'declined', responded_at: new Date().toISOString() };
+  const res = await fetch(`${directusUrl}/items/friendships/${id}`, { method: 'PATCH', headers: adminHeaders(), body: JSON.stringify(next) });
   if (!res.ok) return NextResponse.json({ message: t('Nepodařilo se uložit.', 'Could not save.') }, { status: 502 });
-  return NextResponse.json({ success: true });
+  return NextResponse.json({ success: true, status: next.status });
 }
 
 // DELETE /api/friends/[id] — cancel my request, or end a friendship (either person)

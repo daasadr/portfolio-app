@@ -45,12 +45,13 @@ export async function register(
   lastName: string,
   securityQuestion?: number,
   securityAnswer?: string,
-  securityQuestionText?: string
+  securityQuestionText?: string,
+  isParent?: boolean
 ) {
   const res = await fetch('/api/register', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password, firstName, lastName, securityQuestion, securityQuestionText, securityAnswer }),
+    body: JSON.stringify({ email, password, firstName, lastName, securityQuestion, securityQuestionText, securityAnswer, isParent }),
   });
 
   if (!res.ok) {

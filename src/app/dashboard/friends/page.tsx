@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useLocale } from '@/components/LocaleProvider';
 
 interface FriendEntry { friendship_id: number; id: string; name: string; is_teacher: boolean; since: string | null }
-interface FriendsData { available: boolean; code: string | null; friends: FriendEntry[]; incoming: FriendEntry[]; outgoing: FriendEntry[] }
+interface FriendsData { available: boolean; code: string | null; friends: FriendEntry[]; incoming: FriendEntry[]; outgoing: FriendEntry[]; awaiting_guardian?: FriendEntry[] }
 
 export default function FriendsPage() {
   const { t, intl } = useLocale();
@@ -171,6 +171,21 @@ export default function FriendsPage() {
           </div>
         )}
       </div>
+
+      {(data.awaiting_guardian?.length ?? 0) > 0 && (
+        <div>
+          <h2 className="text-sm font-semibold text-gray-600 uppercase tracking-wide mb-2">{t('Čeká na schválení rodičem', 'Waiting for a parent to approve')}</h2>
+          <div className="space-y-2">
+            {data.awaiting_guardian!.map(f => (
+              <Card key={f.friendship_id} className="bg-indigo-50/60 border-indigo-200">
+                <CardContent className="pt-4 flex items-center justify-between gap-2">
+                  <p className="text-gray-700">{f.name} <span className="text-xs text-indigo-700">· {t('oba jste řekli ano, teď ještě rodič', 'you both said yes, now a parent')} 👪</span></p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
 
       {data.outgoing.length > 0 && (
         <div>

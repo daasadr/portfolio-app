@@ -27,6 +27,8 @@ Běží na **https://portfolioparadise.eu**. Aplikace je česky i anglicky (pře
 - **Kdo stránku uvidí**: 🔒 jen já · 🎓 moji učitelé · 👫 přátelé a učitelé · 👤 vybraní lidé · 🔗 kdokoli
   s odkazem. Pravidla jsou na jednom místě (`src/lib/page-access-server.ts`) a platí všude.
 - **Propojení s učitelem**: učitel vidí jen stránky, které mu žák ukáže, a knihy, které mu vybere.
+- **Rodiče**: rodičovský účet se propojí s dítětem jednorázovým kódem z účtu dítěte, vidí jeho portfolio
+  a přátele a nastavuje rodičovská pravidla (schvalování přátel, povolené úrovně viditelnosti).
 - **Přátelé**: přidávají se kódem přítele (bez veřejného vyhledávání), vidí stránky, které jim žák ukáže,
   a můžou na ně reagovat.
 - **Novinky 🔔**: učitel vidí u zvonečku, na Přehledu a u žáků, které sdílené stránky jsou nové nebo
@@ -96,6 +98,7 @@ docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node direct
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-preferences.mjs
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-community.mjs
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-friends.mjs
+docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-parents.mjs
 ```
 
 Nastavení Directusu (kolekce, oprávnění) popisuje [docs/DIRECTUS_SETUP.md](docs/DIRECTUS_SETUP.md).

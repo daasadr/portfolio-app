@@ -24,12 +24,16 @@ export interface Relations {
   teachers: Set<string>;
   /** accepted friends */
   friends: Set<string>;
+  /** children of the viewer (viewer is their parent) — they see pages like a teacher */
+  children: Set<string>;
+  /** parents of the viewer */
+  parents: Set<string>;
 }
 
 /** Everyone the viewer is connected with (accepted connections and friendships). */
 export async function relationsOf(viewerId: number | string): Promise<Relations> {
   const v = String(viewerId);
-  const [connRes, friendRes] = await Promise.all([
+  const [connRes, friendRes, guardRes] = await Promise.all([
     fetch(
       `${directusUrl}/items/student_connections?filter[_or][0][teacher_id][_eq]=${v}&filter[_or][1][student_id][_eq]=${v}` +
         `&filter[status][_eq]=accepted&fields=teacher_id,student_id&limit=-1`,
@@ -40,8 +44,12 @@ export async function relationsOf(viewerId: number | string): Promise<Relations>
         `&filter[status][_eq]=accepted&fields=requester_id,addressee_id&limit=-1`,
       { headers: adminHeaders() },
     ),
+    fetch(
+      `${directusUrl}/items/guardianships?filter[_or][0][guardian_id][_eq]=${v}&filter[_or][1][child_id][_eq]=${v}&fields=guardian_id,child_id&limit=-1`,
+      { headers: adminHeaders() },
+    ),
   ]);
-  const rel: Relations = { pupils: new Set(), teachers: new Set(), friends: new Set() };
+  const rel: Relations = { pupils: new Set(), teachers: new Set(), friends: new Set(), children: new Set(), parents: new Set() };
   if (connRes.ok) {
     for (const c of ((await connRes.json()) as { data?: { teacher_id: number; student_id: number }[] }).data ?? []) {
       if (String(c.teacher_id) === v) rel.pupils.add(String(c.student_id));
@@ -53,13 +61,20 @@ export async function relationsOf(viewerId: number | string): Promise<Relations>
       rel.friends.add(String(String(f.requester_id) === v ? f.addressee_id : f.requester_id));
     }
   }
+  if (guardRes.ok) { // collection may not exist yet
+    for (const g of ((await guardRes.json()) as { data?: { guardian_id: number; child_id: number }[] }).data ?? []) {
+      if (String(g.guardian_id) === v) rel.children.add(String(g.child_id));
+      else rel.parents.add(String(g.guardian_id));
+    }
+  }
   return rel;
 }
 
 /** How the viewer relates to one author. */
 export function relationTo(rel: Relations, ownerId: string | number): Relation {
   const o = String(ownerId);
-  return { isTeacher: rel.pupils.has(o), isFriend: rel.friends.has(o), isPupil: rel.teachers.has(o) };
+  // A parent sees their child's pages the way a teacher does
+  return { isTeacher: rel.pupils.has(o) || rel.children.has(o), isFriend: rel.friends.has(o), isPupil: rel.teachers.has(o) };
 }
 
 /** Page ids among `pageIds` that were shared with the viewer directly (selected people). */
@@ -78,7 +93,7 @@ export async function readableIds(viewerId: number | string, pages: AccessPage[]
   const v = String(viewerId);
   const foreign = pages.filter(p => String(p.student_id) !== v);
   const [relations, chosen] = await Promise.all([
-    rel ?? (foreign.length ? relationsOf(v) : Promise.resolve({ pupils: new Set<string>(), teachers: new Set<string>(), friends: new Set<string>() })),
+    rel ?? (foreign.length ? relationsOf(v) : Promise.resolve({ pupils: new Set<string>(), teachers: new Set<string>(), friends: new Set<string>(), children: new Set<string>(), parents: new Set<string>() })),
     chosenPages(v, foreign.map(p => p.id)),
   ]);
   const own = new Set<string>();
@@ -99,7 +114,7 @@ const PAGE_FIELDS = 'id,student_id,visibility,title,created_at,updated_at,catego
  */
 export async function readablePagesOf(viewerId: number | string, opts: { ownerIds?: (string | number)[]; fields?: string } = {}): Promise<AccessPage[]> {
   const rel = await relationsOf(viewerId);
-  const connected = new Set([...rel.pupils, ...rel.teachers, ...rel.friends]);
+  const connected = new Set([...rel.pupils, ...rel.teachers, ...rel.friends, ...rel.children]);
   const owners = opts.ownerIds ? opts.ownerIds.map(String).filter(o => o !== String(viewerId)) : [...connected];
   const fields = opts.fields ?? PAGE_FIELDS;
 

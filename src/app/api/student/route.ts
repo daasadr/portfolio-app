@@ -9,7 +9,7 @@ const adminHeaders = () => ({ 'Content-Type': 'application/json', Authorization:
 /** Never sent to the browser — not even to the account owner. */
 function publicStudent(s: Record<string, unknown> | undefined | null) {
   if (!s) return null;
-  const { security_answer: _hidden, ...rest } = s;
+  const { security_answer: _hidden, guardian_code: _code, guardian_code_expires: _exp, ...rest } = s;
   return rest;
 }
 
@@ -42,7 +42,18 @@ export async function PATCH(request: NextRequest) {
   const student = await findOwnStudent(request);
   if (student === 'unauthorized' || !student) return NextResponse.json({ message: t('Neautorizováno', 'Unauthorised') }, { status: 401 });
 
-  const body = await request.json().catch(() => ({})) as { first_name?: unknown; last_name?: unknown; date_of_birth?: unknown };
+  const body = await request.json().catch(() => ({})) as { first_name?: unknown; last_name?: unknown; date_of_birth?: unknown; is_parent?: unknown };
+
+  // "I am a parent" switch on its own (Settings → Family)
+  if (typeof body.is_parent === 'boolean' && body.first_name === undefined) {
+    const r = await fetch(`${directusUrl}/items/students/${encodeURIComponent(String(student.id))}`, {
+      method: 'PATCH', headers: adminHeaders(), body: JSON.stringify({ is_parent: body.is_parent }),
+    });
+    if (!r.ok) return NextResponse.json({ message: t('Nepodařilo se uložit.', 'Could not save.') }, { status: 502 });
+    const { data } = await r.json() as { data: Record<string, unknown> };
+    return NextResponse.json({ student: publicStudent(data) });
+  }
+
   const name = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
   const first_name = name(body.first_name);
   const last_name = name(body.last_name);

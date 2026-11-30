@@ -1,6 +1,7 @@
 import 'server-only';
 import { randomInt } from 'crypto';
 import { directusUrl, adminHeaders } from '@/lib/reading-diary-server';
+import { needsGuardianApproval } from '@/lib/guardian-server';
 
 // Kódy přátel: krátké, bez záměnných znaků (0/O, 1/I/L), např. PP-7K3QXM.
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -54,7 +55,9 @@ export interface FriendshipRow {
   id: number;
   requester_id: number;
   addressee_id: number;
-  status: 'pending' | 'accepted' | 'declined';
+  status: 'pending' | 'pending_guardian' | 'accepted' | 'declined';
+  requester_guardian_ok?: boolean | null;
+  addressee_guardian_ok?: boolean | null;
   created_at?: string;
   responded_at?: string | null;
 }
@@ -62,7 +65,7 @@ export interface FriendshipRow {
 export async function friendshipsOf(studentId: number): Promise<FriendshipRow[]> {
   const res = await fetch(
     `${directusUrl}/items/friendships?filter[_or][0][requester_id][_eq]=${studentId}&filter[_or][1][addressee_id][_eq]=${studentId}` +
-      `&fields=id,requester_id,addressee_id,status,created_at,responded_at&sort[]=-created_at&limit=-1`,
+      `&fields=id,requester_id,addressee_id,status,created_at,responded_at,requester_guardian_ok,addressee_guardian_ok&sort[]=-created_at&limit=-1`,
     { headers: adminHeaders() },
   );
   if (!res.ok) return [];
@@ -79,4 +82,21 @@ export async function removeDirectShares(a: number, b: number) {
   if (!res.ok) return;
   const ids = (((await res.json()) as { data?: { id: number }[] }).data ?? []).map(r => r.id);
   if (ids.length) await fetch(`${directusUrl}/items/page_shares`, { method: 'DELETE', headers: adminHeaders(), body: JSON.stringify(ids) });
+}
+
+/**
+ * What a friendship becomes once both children said yes: accepted, or — when a parent of either
+ * side has "approve new friends" switched on — waiting for that parent ('pending_guardian').
+ * `*_guardian_ok`: null = no approval needed, false = waiting, true = approved.
+ */
+export async function acceptedState(requesterId: number | string, addresseeId: number | string) {
+  const [r, a] = await Promise.all([needsGuardianApproval(requesterId), needsGuardianApproval(addresseeId)]);
+  const now = new Date().toISOString();
+  if (!r && !a) return { status: 'accepted' as const, responded_at: now };
+  return {
+    status: 'pending_guardian' as const,
+    responded_at: now,
+    requester_guardian_ok: r ? false : null,
+    addressee_guardian_ok: a ? false : null,
+  };
 }

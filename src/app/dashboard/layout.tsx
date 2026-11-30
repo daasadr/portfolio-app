@@ -21,6 +21,7 @@ import {
   Globe2,
   BookMarked,
   Heart,
+  Baby,
 } from 'lucide-react';
 import { getCurrentStudent, logout } from '@/lib/directus';
 import { bgStyle } from '@/components/portfolio/CategoryEditor';
@@ -60,6 +61,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [bg, setBg] = useState(DEFAULT_BG);
   const [pendingCount, setPendingCount] = useState(0);
   const [friendRequests, setFriendRequests] = useState(0);
+  const [approvals, setApprovals] = useState(0);
   const [earnedBadgeSlugs, setEarnedBadgeSlugs] = useState<string[]>([]);
   const router = useRouter();
   const { counts: achievementCounts, fresh: freshAchievements, dismissFresh } = useAchievements(student?.id ?? null);
@@ -100,6 +102,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           .then((data: { incoming?: unknown[] }) => setFriendRequests((data.incoming ?? []).length))
           .catch(() => {});
 
+        if (studentData.is_parent) {
+          fetch('/api/guardian/children')
+            .then(r => (r.ok ? r.json() : { children: [] }))
+            .then((data: { children?: { awaiting_approval?: unknown[] }[] }) =>
+              setApprovals((data.children ?? []).reduce((n, c) => n + (c.awaiting_approval?.length ?? 0), 0)))
+            .catch(() => {});
+        }
+
         loadEarnedBadges();
       } catch {
         router.push('/login');
@@ -109,6 +119,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     };
 
     loadStudent();
+    // Settings → "I am a parent" changes the menu without a reload
+    const onStudentChanged = () => { loadStudent(); };
+    window.addEventListener('pp-student-changed', onStudentChanged);
+    return () => window.removeEventListener('pp-student-changed', onStudentChanged);
   }, [router]);
 
   useEffect(() => {
@@ -175,7 +189,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     { name: t('Nápověda', 'Help'), href: '/dashboard/help', icon: HelpCircle },
   ];
 
-  const navigation = student?.is_teacher ? teacherNavigation : studentNavigation;
+  const baseNavigation = student?.is_teacher ? teacherNavigation : studentNavigation;
+  // Parents (who may also be teachers) get "My children" right after the overview
+  const navigation = student?.is_parent
+    ? [baseNavigation[0], { name: t('Moje děti', 'My children'), href: '/dashboard/children', icon: Baby }, ...baseNavigation.slice(1)]
+    : baseNavigation;
 
   return (
     <div className="min-h-screen" style={{ ...bgStyle(bg), backgroundAttachment: 'fixed' }}>
@@ -200,6 +218,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               >
                 <item.icon className="mr-3 h-5 w-5" />
                 {item.name}
+                {item.href === '/dashboard/children' && approvals > 0 && (
+                  <span className="ml-auto bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                    {approvals}
+                  </span>
+                )}
                 {item.href === '/dashboard/friends' && friendRequests > 0 && (
                   <span className="ml-auto bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
                     {friendRequests}
@@ -240,6 +263,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               >
                 <item.icon className="mr-3 h-5 w-5" />
                 {item.name}
+                {item.href === '/dashboard/children' && approvals > 0 && (
+                  <span className="ml-auto bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                    {approvals}
+                  </span>
+                )}
                 {item.href === '/dashboard/friends' && friendRequests > 0 && (
                   <span className="ml-auto bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
                     {friendRequests}

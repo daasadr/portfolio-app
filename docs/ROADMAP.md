@@ -23,7 +23,13 @@ pro zahraniční rodiny.
 - **Novinky 🔔** a **reakce 👍 ❤️ ⭐ 🏅** fungují pro každého, kdo stránku smí vidět.
 - **Komunita**: organizace a skupiny.
 
-### Rodičovský účet a rodičovská nastavení (další krok)
+### Rodičovský účet a rodičovská nastavení ✅ (listopad 2026)
+
+Hotové: účet rodiče, propojení s dítětem jednorázovým kódem, náhled na portfolio a přátele dítěte,
+schvalování nových přátel a povolené úrovně viditelnosti (vynucuje server). Zbývá z původního plánu:
+souhlas rodiče s účastí v burze kontaktů a dopisování — přibude spolu s nimi.
+
+Původní zadání:
 
 Nový typ účtu **rodič** (rodič může být zároveň učitelem; „učitele“ časem budou používat i učitelé ze škol):
 - rodič je propojený se svým dítětem a vidí jeho sdílené části portfolia jako učitel;
