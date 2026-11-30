@@ -64,6 +64,8 @@ docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node direct
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-friends.mjs
 # Rodiče: rodičovský účet, propojení s dítětem, schvalování přátel (po friends a preferences)
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-parents.mjs
+# Profil: zájmy, koníčky a „Něco o mně“ (pole students.profile)
+docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-profile.mjs
 # Komunita: organizace, skupiny a jejich členové (zkontroluje a doplní, co chybí)
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-community.mjs
 ```

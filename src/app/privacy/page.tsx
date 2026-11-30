@@ -80,7 +80,7 @@ export default async function PrivacyPage() {
               </Li>
               <Li>
                 <strong>{t('Profil:', 'Profile:')}</strong>{' '}
-                {t('datum narození (nepovinné) a to, zda jde o účet žáka, nebo učitele.', 'date of birth (optional) and whether the account belongs to a pupil or a teacher.')}
+                {t('datum narození (nepovinné), zda jde o účet žáka, učitele, nebo rodiče, a zájmy, koníčky a krátké „Něco o mně“, pokud je vyplníte. U zájmů sami vyberete, kdo je uvidí. Telefon, e-mail ani odkazy do nich aplikace nepustí.', 'date of birth (optional), whether the account belongs to a pupil, a teacher or a parent, and interests, hobbies and a short "About me" if you fill them in. You choose who can see your interests. The app does not allow phone numbers, e-mails or links in them.')}
               </Li>
               <Li>
                 <strong>{t('Obsah, který sami vytvoříte:', 'Content you create yourself:')}</strong>{' '}

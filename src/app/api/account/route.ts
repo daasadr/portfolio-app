@@ -71,6 +71,7 @@ export async function GET(request: NextRequest) {
       first_name: user.first_name,
       last_name: user.last_name,
       date_of_birth: (student as { date_of_birth?: string }).date_of_birth ?? null,
+      interests_and_hobbies: (student as { profile?: unknown }).profile ?? null,
     },
     categories,
     portfolio_pages: pages,

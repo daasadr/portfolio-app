@@ -23,6 +23,7 @@ import { CUSTOM_QUESTION, questionLabel } from '@/lib/security-questions';
 import { SecurityQuestionPicker } from '@/components/SecurityQuestionPicker';
 import type { Student, Category } from '@/types';
 import { useLocale } from '@/components/LocaleProvider';
+import { ProfileEditor } from '@/components/profile/Profile';
 import { FamilyCard } from '@/components/parents/FamilyCard';
 
 const DEFAULT_BG = '/images/paradise-bg.webp';
@@ -457,6 +458,9 @@ export default function SettingsPage() {
           </div>
         </CardContent>
       </Card>
+      {/* Zájmy a koníčky */}
+      <ProfileEditor />
+
       {/* Rodina: propojení s rodičem, rodičovský účet */}
       {student && (
         <FamilyCard isParent={!!student.is_parent} onParentChange={v => { setStudent({ ...student, is_parent: v }); window.dispatchEvent(new Event('pp-student-changed')); }} />

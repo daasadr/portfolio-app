@@ -40,7 +40,13 @@ Nový typ účtu **rodič** (rodič může být zároveň učitelem; „učitele
   - zda se dítě smí zapojit do burzy kontaktů a dopisování se zahraničím;
 - přehled pro rodiče: s kým je dítě v kontaktu.
 
-### Profil: zájmy a koníčky
+### Profil: zájmy a koníčky ✅ (listopad 2026)
+
+Hotové: nabídka ~45 zájmů ve skupinách (pevná id, takže fungují napříč jazyky), až 5 vlastních,
+„Něco o mně“, výběr kdo profil uvidí, zvýraznění společných zájmů u přátel, ochrana proti
+zveřejnění telefonu/e-mailu/odkazu. Dál: hledání kamarádů podle zájmů ve skupinách a v burze kontaktů.
+
+Původní zadání:
 
 Žák si do profilu napíše zájmy a koníčky (štítky jako 🐴 koně, 🎨 malování, ⚽ fotbal, 🔭 vesmír) a vybere,
 kdo je uvidí (stejné úrovně jako u stránek). Ve skupinách a později v burze kontaktů pomůžou najít

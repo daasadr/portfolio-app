@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getStudentId, directusUrl, adminHeaders } from '@/lib/reading-diary-server';
 import { cleanParental, isGuardianOf, saveParentalSettings, childrenOf } from '@/lib/guardian-server';
 import { isValidId } from '@/lib/security';
+import { profileSupported, readProfile, saveProfile } from '@/lib/profile-server';
 import { requestT } from '@/lib/i18n-server';
 
 // PATCH /api/guardian/children/[childId] { settings } — parental settings for my child
@@ -44,6 +45,11 @@ async function applyLimits(childId: string, allowed: string[]) {
   if (!allowed.includes('selected')) {
     shares = await ids(`${directusUrl}/items/page_shares?filter[from_id][_eq]=${childId}&fields=id&limit=-1`);
     if (shares.length) await fetch(`${directusUrl}/items/page_shares`, { method: 'DELETE', headers: adminHeaders(), body: JSON.stringify(shares) });
+  }
+  // The profile (interests) follows the same rules
+  if (await profileSupported()) {
+    const profile = await readProfile(childId);
+    if (!allowed.includes(profile.visibility)) await saveProfile(childId, { ...profile, visibility: 'private' });
   }
   return { changed: { pages_made_private: pages.length, links_deactivated: links.length, direct_shares_removed: shares.length } };
 }

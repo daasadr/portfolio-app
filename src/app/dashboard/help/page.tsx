@@ -365,6 +365,7 @@ const guides: Guide[] = [
     ],
     tips: [
       { cs: 'Kód přítele dávejte jen lidem, které znáte.', en: 'Only give your friend code to people you know.' },
+      { cs: 'V Nastavení → „Moje zájmy a koníčky“ si vyberte, co vás baví. U přátel pak uvidíte, co máte společného 💞.', en: 'In Settings → "My interests and hobbies", pick what you enjoy. With friends you will then see what you have in common 💞.' },
     ],
   },
   {

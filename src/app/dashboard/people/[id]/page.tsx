@@ -7,12 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { safeFormatDate } from '@/lib/date';
 import { useLocale } from '@/components/LocaleProvider';
+import { ProfileView, useMyProfile } from '@/components/profile/Profile';
+import type { Profile } from '@/lib/interests';
 import { VisibilityBadge } from '@/components/visibility/Visibility';
 import { usePageReactions, ReactionChips } from '@/components/reactions/Reactions';
 import { useNews, NewsBadge } from '@/components/news/News';
 import type { PortfolioPage, Category } from '@/types';
 
-interface Person { id: string; name: string; is_teacher: boolean; relation: { isTeacher: boolean; isFriend: boolean; isPupil: boolean } }
+interface Person { id: string; name: string; is_teacher: boolean; relation: { isTeacher: boolean; isFriend: boolean; isPupil: boolean }; profile?: Profile | null }
 
 /** A friend's (or any connection's) portfolio — only the pages they let me see. */
 export default function PersonPage({ params }: { params: Promise<{ id: string }> }) {
@@ -25,6 +27,7 @@ export default function PersonPage({ params }: { params: Promise<{ id: string }>
   const [loading, setLoading] = useState(true);
   const { reactions } = usePageReactions(pages.map(p => p.id));
   const news = useNews();
+  const mine = useMyProfile();
 
   useEffect(() => {
     (async () => {
@@ -63,6 +66,8 @@ export default function PersonPage({ params }: { params: Promise<{ id: string }>
           {pages.length} {plural(pages.length, ['stránka, kterou ti ukazuje', 'stránky, které ti ukazuje', 'stránek, které ti ukazuje'], ['page shown to you', 'pages shown to you'])}
         </p>
       </div>
+
+      {person.profile && <ProfileView profile={person.profile} mine={mine} title={t('Zájmy a koníčky', 'Interests and hobbies')} />}
 
       {pages.length === 0 ? (
         <Card className="bg-gray-50/60"><CardContent className="py-12 text-center text-sm text-gray-500">

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getStudentId, directusUrl, adminHeaders } from '@/lib/reading-diary-server';
 import { readablePagesOf, relationsOf, relationTo } from '@/lib/page-access-server';
 import { isValidId } from '@/lib/security';
+import { profileSupported, readProfile } from '@/lib/profile-server';
+import { audienceIncludes } from '@/lib/visibility';
 import { requestT } from '@/lib/i18n-server';
 
 // GET /api/people/[id] — a friend's (or any connection's) pages that I may read
@@ -26,7 +28,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   const personRes = await fetch(`${directusUrl}/items/students/${id}?fields=id,first_name,last_name,is_teacher`, { headers: adminHeaders() });
   const p = personRes.ok ? ((await personRes.json()) as { data?: { id: number; first_name: string; last_name: string; is_teacher: boolean } }).data : undefined;
-  const person = { id, name: p ? `${p.first_name ?? ''} ${p.last_name ?? ''}`.trim() : '?', is_teacher: !!p?.is_teacher, relation };
+  // Interests and "about me" only for those the owner shows them to
+  const profile = (await profileSupported()) ? await readProfile(id) : null;
+  const person = {
+    id, name: p ? `${p.first_name ?? ''} ${p.last_name ?? ''}`.trim() : '?', is_teacher: !!p?.is_teacher, relation,
+    profile: profile && audienceIncludes(profile.visibility, relation, false) ? profile : null,
+  };
 
   if (pageId) {
     const page = pages.find(pg => String(pg.id) === pageId);

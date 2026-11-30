@@ -3,6 +3,8 @@ import { getTokenFromRequest } from '@/lib/auth-server';
 import { isValidId } from '@/lib/security';
 import { requestT } from '@/lib/i18n-server';
 import { readablePagesOf } from '@/lib/page-access-server';
+import { profileSupported, readProfile } from '@/lib/profile-server';
+import { audienceIncludes } from '@/lib/visibility';
 
 const directusUrl = process.env.DIRECTUS_URL ?? process.env.NEXT_PUBLIC_DIRECTUS_URL!;
 const adminToken = process.env.DIRECTUS_ADMIN_TOKEN!;
@@ -64,5 +66,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
   const readingDiary = diaryRes.ok ? ((await diaryRes.json()) as { data: unknown[] }).data ?? [] : [];
 
-  return NextResponse.json({ student, pages, categories: categories ?? [], badges, readingDiary });
+  const profile = (await profileSupported()) ? await readProfile(studentId) : null;
+  const visibleProfile = profile && audienceIncludes(profile.visibility, { isTeacher: true, isFriend: false, isPupil: false }, false) ? profile : null;
+
+  return NextResponse.json({ student, profile: visibleProfile, pages, categories: categories ?? [], badges, readingDiary });
 }

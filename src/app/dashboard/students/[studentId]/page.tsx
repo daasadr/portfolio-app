@@ -14,6 +14,8 @@ import {
 } from '@/components/reading-diary/Bookshelf';
 import type { Student, Category, PortfolioPage, ReadingDiaryEntry } from '@/types';
 import { useLocale } from '@/components/LocaleProvider';
+import { ProfileView } from '@/components/profile/Profile';
+import type { Profile } from '@/lib/interests';
 import { VisibilityBadge } from '@/components/visibility/Visibility';
 import { usePageReactions, ReactionChips } from '@/components/reactions/Reactions';
 import { useNews, NewsBadge } from '@/components/news/News';
@@ -29,6 +31,7 @@ export default function StudentPortfolioPage({ params }: { params: Promise<{ stu
   const [openBook, setOpenBook] = useState<ReadingDiaryEntry | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [profile, setProfile] = useState<Profile | null>(null);
   const { reactions } = usePageReactions(pages.map(p => p.id));
   const news = useNews();
 
@@ -43,13 +46,14 @@ export default function StudentPortfolioPage({ params }: { params: Promise<{ stu
       }
       const data = await res.json() as {
         student: Student; pages: PortfolioPage[]; categories: Category[];
-        badges?: { badge_slug: string }[]; readingDiary?: ReadingDiaryEntry[];
+        badges?: { badge_slug: string }[]; readingDiary?: ReadingDiaryEntry[]; profile?: Profile | null;
       };
       setStudent(data.student);
       setPages(data.pages);
       setCategories(data.categories);
       setEarnedBadgeSlugs((data.badges ?? []).map(b => b.badge_slug));
       setDiary(data.readingDiary ?? []);
+      setProfile(data.profile ?? null);
       setIsLoading(false);
     };
     load();
@@ -106,6 +110,8 @@ export default function StudentPortfolioPage({ params }: { params: Promise<{ stu
           )}
         </div>
       </div>
+
+      {profile && <ProfileView profile={profile} title={t('Zájmy a koníčky', 'Interests and hobbies')} />}
 
       {pages.length === 0 ? (
         <div className="text-center py-16 text-gray-400">
