@@ -4,6 +4,7 @@ import {
   childForCode, childrenOf, cleanParental, clearGuardianCode, normalizeGuardianCode, parentsSupported,
 } from '@/lib/guardian-server';
 import { friendshipsOf } from '@/lib/friends-server';
+import { cleanPenpal, otherSide, penpalLinksOf, penpalsSupported } from '@/lib/penpals-server';
 import { loadPeople } from '@/lib/reactions-server';
 import { isRateLimited } from '@/lib/security';
 import { requestT } from '@/lib/i18n-server';
@@ -46,9 +47,24 @@ export async function GET(request: NextRequest) {
       friends: friendships.filter(f => f.status === 'accepted').map(entry),
       awaiting_approval: friendships.filter(f => f.status === 'pending_guardian' && mySideOk(f) === false).map(entry),
       pending_requests: friendships.filter(f => f.status === 'pending').map(entry),
+      // Who the child writes to — never the letters themselves
+      penpals: await penpalSummary(child.id),
     };
   }));
   return NextResponse.json({ available: true, children }, { headers: { 'Cache-Control': 'no-store' } });
+}
+
+async function penpalSummary(childId: number) {
+  if (!(await penpalsSupported())) return [];
+  const links = (await penpalLinksOf(childId)).filter(l => l.status === 'accepted' || l.status === 'pending');
+  if (!links.length) return [];
+  const ids = [...new Set(links.map(l => otherSide(l, childId)))];
+  const res = await fetch(`${directusUrl}/items/students?filter[id][_in]=${ids.join(',')}&fields=id,first_name,penpal&limit=-1`, { headers: adminHeaders() });
+  const rows = new Map((res.ok ? (((await res.json()) as { data?: { id: number; first_name: string; penpal?: unknown }[] }).data ?? []) : []).map(r => [String(r.id), r]));
+  return links.map(l => {
+    const o = rows.get(String(otherSide(l, childId)));
+    return { link_id: l.id, first_name: (o?.first_name ?? '?').split(' ')[0], country: cleanPenpal(o?.penpal).country, status: l.status, since: l.responded_at ?? l.created_at ?? null };
+  });
 }
 
 // POST /api/guardian/children { code } — connect a child with the code from the child's account

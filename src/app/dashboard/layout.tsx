@@ -22,6 +22,7 @@ import {
   BookMarked,
   Heart,
   Baby,
+  Mail,
 } from 'lucide-react';
 import { getCurrentStudent, logout } from '@/lib/directus';
 import { bgStyle } from '@/components/portfolio/CategoryEditor';
@@ -62,12 +63,20 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [pendingCount, setPendingCount] = useState(0);
   const [friendRequests, setFriendRequests] = useState(0);
   const [approvals, setApprovals] = useState(0);
+  const [letters, setLetters] = useState(0);
   const [earnedBadgeSlugs, setEarnedBadgeSlugs] = useState<string[]>([]);
   const router = useRouter();
   const { counts: achievementCounts, fresh: freshAchievements, dismissFresh } = useAchievements(student?.id ?? null);
   const [openedAchievement, setOpenedAchievement] = useState<Achievement | null>(null);
 
   const loadEarnedBadges = () => { fetchEarnedBadgeSlugs().then(setEarnedBadgeSlugs); };
+  // Unread letters + pen-pal requests waiting for me
+  const loadLetters = () => {
+    fetch('/api/penpals')
+      .then(r => (r.ok ? r.json() : {}))
+      .then((d: { unread_total?: number; incoming?: unknown[] }) => setLetters((d.unread_total ?? 0) + (d.incoming?.length ?? 0)))
+      .catch(() => {});
+  };
 
   // Pages fire this after a badge is completed so the top bar updates without a reload
   useEffect(() => {
@@ -102,6 +111,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           .then((data: { incoming?: unknown[] }) => setFriendRequests((data.incoming ?? []).length))
           .catch(() => {});
 
+        if (!studentData.is_teacher && !studentData.is_parent) loadLetters();
         if (studentData.is_parent) {
           fetch('/api/guardian/children')
             .then(r => (r.ok ? r.json() : { children: [] }))
@@ -119,10 +129,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     };
 
     loadStudent();
+    window.addEventListener('pp-letters-read', loadLetters);
     // Settings → "I am a parent" changes the menu without a reload
     const onStudentChanged = () => { loadStudent(); };
     window.addEventListener('pp-student-changed', onStudentChanged);
-    return () => window.removeEventListener('pp-student-changed', onStudentChanged);
+    return () => {
+      window.removeEventListener('pp-student-changed', onStudentChanged);
+      window.removeEventListener('pp-letters-read', loadLetters);
+    };
   }, [router]);
 
   useEffect(() => {
@@ -191,9 +205,12 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
   const baseNavigation = student?.is_teacher ? teacherNavigation : studentNavigation;
   // Parents (who may also be teachers) get "My children" right after the overview
-  const navigation = student?.is_parent
-    ? [baseNavigation[0], { name: t('Moje děti', 'My children'), href: '/dashboard/children', icon: Baby }, ...baseNavigation.slice(1)]
+  const withPenpals = student && !student.is_teacher && !student.is_parent
+    ? baseNavigation.flatMap(item => item.href === '/dashboard/friends' ? [item, { name: t('Dopisování', 'Pen pals'), href: '/dashboard/penpals', icon: Mail }] : [item])
     : baseNavigation;
+  const navigation = student?.is_parent
+    ? [withPenpals[0], { name: t('Moje děti', 'My children'), href: '/dashboard/children', icon: Baby }, ...withPenpals.slice(1)]
+    : withPenpals;
 
   return (
     <div className="min-h-screen" style={{ ...bgStyle(bg), backgroundAttachment: 'fixed' }}>
@@ -218,6 +235,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               >
                 <item.icon className="mr-3 h-5 w-5" />
                 {item.name}
+                {item.href === '/dashboard/penpals' && letters > 0 && (
+                  <span className="ml-auto bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                    {letters}
+                  </span>
+                )}
                 {item.href === '/dashboard/children' && approvals > 0 && (
                   <span className="ml-auto bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
                     {approvals}
@@ -263,6 +285,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               >
                 <item.icon className="mr-3 h-5 w-5" />
                 {item.name}
+                {item.href === '/dashboard/penpals' && letters > 0 && (
+                  <span className="ml-auto bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
+                    {letters}
+                  </span>
+                )}
                 {item.href === '/dashboard/children' && approvals > 0 && (
                   <span className="ml-auto bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold">
                     {approvals}

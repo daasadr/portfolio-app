@@ -52,6 +52,15 @@ Původní zadání:
 kdo je uvidí (stejné úrovně jako u stránek). Ve skupinách a později v burze kontaktů pomůžou najít
 kamarády se společnými zájmy.
 
+### Burza kontaktů a dopisování ✅ (listopad 2026)
+
+Hotové: burza pro dětské účty (učitelé a rodiče ne), stejná věková skupina, řazení podle společných zájmů
+a jazyků, jen křestní jméno; dopisy (ne chat, max 5 denně jednomu dopisovateli, 3 nové žádosti denně),
+filtr kontaktů a jiných aplikací, nahlásit (s kopií dopisu) / zablokovat / ukončit; rodič vidí s kým a může
+dopisování vypnout (rozhodnutí uživatelky: zapojit se může kdokoli, dopisy vidí jen děti).
+Dál: pomoc s překladem dopisů, obrázky/kresby v dopisech, výměnné projekty („Moje město“),
+přehled nahlášení přímo v aplikaci pro správce.
+
 ### Plánované části
 
 1. **Burza kontaktů.** Kdo by si rád psal s jiným dítětem na domácím vzdělávání, přihlásí se.

@@ -12,7 +12,7 @@ const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const GUARDIAN_CODE_RE = /^RP-[A-HJ-NP-Z2-9]{6}$/;
 const CODE_TTL_MS = 24 * 60 * 60 * 1000;
 
-export const DEFAULT_PARENTAL: ParentalSettings = { friend_approval: false, allowed_visibility: [...VISIBILITY_LEVELS] };
+export const DEFAULT_PARENTAL: ParentalSettings = { friend_approval: false, allowed_visibility: [...VISIBILITY_LEVELS], penpal_allowed: true };
 
 export function normalizeGuardianCode(input: unknown): string | null {
   if (typeof input !== 'string') return null;
@@ -90,7 +90,7 @@ export function cleanParental(raw: unknown): ParentalSettings {
   const src = (raw && typeof raw === 'object' ? raw : {}) as Partial<ParentalSettings>;
   const allowed = Array.isArray(src.allowed_visibility) ? src.allowed_visibility.filter(isVisibility) : [...VISIBILITY_LEVELS];
   if (!allowed.includes('private')) allowed.unshift('private'); // "only me" is always allowed
-  return { friend_approval: src.friend_approval === true, allowed_visibility: allowed };
+  return { friend_approval: src.friend_approval === true, allowed_visibility: allowed, penpal_allowed: src.penpal_allowed !== false };
 }
 
 /** Settings that apply to a child. Children without a parent have no restrictions. */

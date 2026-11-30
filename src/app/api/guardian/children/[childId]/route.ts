@@ -3,6 +3,7 @@ import { getStudentId, directusUrl, adminHeaders } from '@/lib/reading-diary-ser
 import { cleanParental, isGuardianOf, saveParentalSettings, childrenOf } from '@/lib/guardian-server';
 import { isValidId } from '@/lib/security';
 import { profileSupported, readProfile, saveProfile } from '@/lib/profile-server';
+import { cleanPenpal, loadStudent, penpalLinksOf, penpalsSupported, savePenpal } from '@/lib/penpals-server';
 import { requestT } from '@/lib/i18n-server';
 
 // PATCH /api/guardian/children/[childId] { settings } — parental settings for my child
@@ -19,7 +20,19 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   if (!(await saveParentalSettings(childId, settings))) {
     return NextResponse.json({ message: t('Nastavení se nepodařilo uložit. Je na serveru spuštěný directus-setup-preferences.mjs?', 'Could not save the settings. Has directus-setup-preferences.mjs been run on the server?') }, { status: 502 });
   }
+  if (!settings.penpal_allowed) await leaveExchange(childId);
   return NextResponse.json({ settings, ...(await applyLimits(childId, settings.allowed_visibility)) });
+}
+
+/** Pen pals switched off: the child leaves the exchange and current pen-pal links end (letters stay). */
+async function leaveExchange(childId: string) {
+  if (!(await penpalsSupported())) return;
+  const student = await loadStudent(childId);
+  if (student) await savePenpal(childId, { ...cleanPenpal(student.penpal), active: false });
+  const open = (await penpalLinksOf(childId)).filter(l => l.status === 'pending' || l.status === 'accepted').map(l => l.id);
+  if (open.length) {
+    await fetch(`${directusUrl}/items/penpals`, { method: 'PATCH', headers: adminHeaders(), body: JSON.stringify({ keys: open, data: { status: 'ended', responded_at: new Date().toISOString() } }) });
+  }
 }
 
 /**

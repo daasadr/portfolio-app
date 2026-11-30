@@ -31,6 +31,9 @@ Běží na **https://portfolioparadise.eu**. Aplikace je česky i anglicky (pře
   a přátele a nastavuje rodičovská pravidla (schvalování přátel, povolené úrovně viditelnosti).
 - **Zájmy a koníčky**: žák si vybere z nabídky (nebo napíše vlastní) a určí, kdo je uvidí; u přátel se
   zvýrazní společné zájmy.
+- **Dopisování**: burza dopisovatelů pro děti (stejná věková skupina, společné zájmy a jazyky, jen křestní
+  jméno), dopisy bez kontaktů mimo aplikaci, nahlásit/zablokovat; rodič vidí s kým a může to vypnout.
+  Nahlášení jsou v kolekci `penpal_reports`.
 - **Přátelé**: přidávají se kódem přítele (bez veřejného vyhledávání), vidí stránky, které jim žák ukáže,
   a můžou na ně reagovat.
 - **Novinky 🔔**: učitel vidí u zvonečku, na Přehledu a u žáků, které sdílené stránky jsou nové nebo
@@ -103,6 +106,7 @@ docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node direct
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-friends.mjs
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-parents.mjs
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-profile.mjs
+docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-penpals.mjs
 ```
 
 Nastavení Directusu (kolekce, oprávnění) popisuje [docs/DIRECTUS_SETUP.md](docs/DIRECTUS_SETUP.md).

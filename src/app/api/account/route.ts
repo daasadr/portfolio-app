@@ -61,6 +61,9 @@ export async function GET(request: NextRequest) {
     list('user_badges'),
     list('page_reactions'),
   ]);
+  // Letters I wrote (letters to me belong to their authors)
+  const lettersRes = await fetch(`${directusUrl}/items/letters?filter[sender_id][_eq]=${student.id}&fields=body,created_at&limit=-1`, { headers: adminHeaders() });
+  const lettersSent = lettersRes.ok ? (((await lettersRes.json()) as { data?: unknown[] }).data ?? []) : [];
 
   const { data: user } = await userRes.json() as { data: { email: string; first_name: string; last_name: string } };
 
@@ -82,6 +85,8 @@ export async function GET(request: NextRequest) {
     calendar_entries: calendar,
     beavers: badges,
     reactions_given: reactionsGiven,
+    penpal_profile: (student as { penpal?: unknown }).penpal ?? null,
+    letters_sent: lettersSent,
   };
 
   return new NextResponse(JSON.stringify(exportData, null, 2), {
@@ -111,6 +116,13 @@ export async function DELETE(request: NextRequest) {
     deleteWhere('friendships', `filter[addressee_id][_eq]=${sid}`),
     deleteWhere('guardianships', `filter[guardian_id][_eq]=${sid}`),
     deleteWhere('guardianships', `filter[child_id][_eq]=${sid}`),
+    deleteWhere('letters', `filter[sender_id][_eq]=${sid}`),
+    deleteWhere('letters', `filter[recipient_id][_eq]=${sid}`),
+    deleteWhere('penpal_reports', `filter[reporter_id][_eq]=${sid}`),
+  ]);
+  await Promise.allSettled([
+    deleteWhere('penpals', `filter[requester_id][_eq]=${sid}`),
+    deleteWhere('penpals', `filter[addressee_id][_eq]=${sid}`),
   ]);
   await Promise.allSettled([
     deleteWhere('portfolio_pages', `filter[student_id][_eq]=${sid}`),

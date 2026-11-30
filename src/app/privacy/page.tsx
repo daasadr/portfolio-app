@@ -85,8 +85,8 @@ export default async function PrivacyPage() {
               <Li>
                 <strong>{t('Obsah, který sami vytvoříte:', 'Content you create yourself:')}</strong>{' '}
                 {t(
-                  'stránky portfolia a jejich přílohy (texty, obrázky, videa, zvuk, dokumenty), kategorie, osobní cíle, sny a nástěnka snů, záznamy v kalendáři, čtenářský deník, průběh bobříků a reakce (👍 ❤️ ⭐ 🏅), které dáte na stránky ostatních.',
-                  'portfolio pages and their attachments (text, images, video, audio, documents), categories, personal goals, dreams and the dream board, calendar entries, the reading diary, beaver progress and the reactions (👍 ❤️ ⭐ 🏅) you give to other people\'s pages.',
+                  'stránky portfolia a jejich přílohy (texty, obrázky, videa, zvuk, dokumenty), kategorie, osobní cíle, sny a nástěnka snů, záznamy v kalendáři, čtenářský deník, průběh bobříků, reakce (👍 ❤️ ⭐ 🏅), které dáte na stránky ostatních, profil v burze dopisovatelů a dopisy.',
+                  'portfolio pages and their attachments (text, images, video, audio, documents), categories, personal goals, dreams and the dream board, calendar entries, the reading diary, beaver progress, the reactions (👍 ❤️ ⭐ 🏅) you give to other people\'s pages, your pen-pal exchange profile and letters.',
                 )}
               </Li>
               <Li>
@@ -149,6 +149,13 @@ export default async function PrivacyPage() {
                 {t(
                   'se s účtem dítěte propojí jen jednorázovým kódem, který si dítě vytvoří ve svém účtu (platí 24 hodin). Propojený rodič vidí jméno dítěte, stránky, které dítě ukazuje učitelům, a jeho přátele. Může nastavit rodičovská pravidla: schvalování nových přátel a to, komu smí dítě stránky ukazovat. Dítě vidí, kdo je s ním propojený jako rodič a jaká pravidla platí.',
                   'can only connect to a child\'s account with a one-time code the child creates in their own account (valid for 24 hours). A connected parent sees the child\'s name, the pages the child shows to teachers, and the child\'s friends. They can set parental rules: approving new friends and who the child may show pages to. The child can see who is connected as their parent and which rules apply.',
+                )}
+              </Li>
+              <Li>
+                <strong>{t('Dopisování', 'Pen pals')}</strong>{' '}
+                {t(
+                  'je jen pro dětské účty a rodič ho může vypnout. V burze dopisovatelů ostatní děti z podobné věkové skupiny vidí jen křestní jméno, zemi, věkovou skupinu, jazyky, krátké představení a (pokud to dítě zvolí) zájmy. Dopisy jsou soukromé mezi oběma dětmi; rodič vidí jen, s kým si dítě píše. Telefon, e-mail, odkazy ani názvy jiných aplikací dopisy nepustí. Nahlášený dopis uvidí správce aplikace, aby mohl zasáhnout.',
+                  'is for children\'s accounts only and a parent can switch it off. In the pen-pal exchange, other children of a similar age group see only the first name, country, age group, languages, a short introduction and (if the child chooses) interests. Letters are private between the two children; a parent sees only who the child writes to. Letters cannot contain phone numbers, e-mails, links or names of other apps. A reported letter is seen by the app administrator so they can step in.',
                 )}
               </Li>
               <Li>

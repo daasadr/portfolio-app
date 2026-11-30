@@ -10,6 +10,7 @@ import {
   BookMarked,
   Heart,
   Baby,
+  Mail,
   Calendar,
   Share2,
   Building2,
@@ -316,6 +317,31 @@ const guides: Guide[] = [
     tips: [
       { cs: 'Používejte kalendář pro plánování učení, kroužků nebo termínů odevzdání úkolů.', en: 'Use the calendar to plan your learning, after-school clubs or homework deadlines.' },
       { cs: 'Reflexe v kalendáři vám pomůže zapamatovat si, co jste se naučili nebo zažili.', en: 'Reflections in the calendar help you remember what you\'ve learnt or experienced.' },
+    ],
+  },
+  {
+    id: 'penpals',
+    icon: <Mail className="h-6 w-6" />,
+    title: { cs: 'Dopisování 💌', en: 'Pen pals 💌' },
+    subtitle: { cs: 'Jak si najít dopisovatele z Česka i ze světa', en: 'How to find a pen pal nearby or around the world' },
+    color: 'from-sky-400 to-blue-500',
+    steps: [
+      {
+        heading: { cs: 'Přihlášení do burzy', en: 'Joining the exchange' },
+        text: { cs: 'V menu „Dopisování“ vyplňte věkovou skupinu, zemi, jazyky, ve kterých umíte psát, ty, které si chcete procvičit, a krátké představení. Pak klikněte na „Přihlásit se do burzy“.', en: 'Under "Pen pals", fill in your age group, country, the languages you can write in, the ones you want to practise and a short introduction. Then click "Join the exchange".' },
+      },
+      {
+        heading: { cs: 'Najít dopisovatele', en: 'Finding a pen pal' },
+        text: { cs: 'Burza ukáže děti podobného věku — nahoře ty, se kterými máte společné zájmy nebo jazyk. Vidíte jen křestní jméno, zemi a představení. Tlačítkem „Chci si psát“ pošlete žádost (nejvýš 3 denně).', en: 'The exchange shows children of a similar age — the best matches (shared interests or a language) first. You only see the first name, country and introduction. "Let\'s write" sends a request (at most 3 a day).' },
+      },
+      {
+        heading: { cs: 'Psaní dopisů', en: 'Writing letters' },
+        text: { cs: 'Jsou to dopisy, ne chat — v klidu napište, co je u vás nového, a počkejte na odpověď. Rozepsaný dopis se průběžně ukládá. Telefon, e-mail, odkazy ani jiné aplikace do dopisu nepatří — pište si jen tady.', en: 'These are letters, not chat — calmly write what\'s new with you and wait for the reply. Your draft is saved as you type. Phone numbers, e-mails, links or other apps don\'t belong in a letter — only write to each other here.' },
+      },
+      {
+        heading: { cs: 'Když něco není v pořádku', en: 'When something feels wrong' },
+        text: { cs: 'U každého dopisu je vlaječka „Nahlásit“ a nahoře „Zablokovat“. Nahlášený dopisovatel se hned zablokuje a správce se na to podívá. Dopisování můžete také kdykoli ukončit. Rodič vidí, s kým si píšete, a může dopisování vypnout.', en: 'Every letter has a "Report" flag, and "Block" is at the top. A reported pen pal is blocked at once and the administrator looks into it. You can also end a pen-pal link at any time. A parent can see who you write to and can switch pen pals off.' },
+      },
     ],
   },
   {

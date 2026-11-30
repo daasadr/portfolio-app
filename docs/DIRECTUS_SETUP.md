@@ -36,6 +36,8 @@ Token patří do `.env` jako `DIRECTUS_ADMIN_TOKEN`. Nikdy ho nedávej do promě
 | `page_views` | Kdo už viděl kterou sdílenou stránku (Novinky 🔔) | server |
 | `friendships` | Žádosti o přátelství a přátelé | server |
 | `guardianships` | Rodiče a jejich děti | server |
+| `penpals`, `letters` | Dopisovatelé a jejich dopisy | server |
+| `penpal_reports` | Nahlášení dopisovatelů — **správce je prochází v administraci** | server |
 | `organisations`, `organisation_members`, `groups`, `group_members` | Komunita | server |
 
 Odznaky za aktivitu žádnou kolekci nemají, počítají se z ostatních dat.
@@ -66,6 +68,8 @@ docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node direct
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-parents.mjs
 # Profil: zájmy, koníčky a „Něco o mně“ (pole students.profile)
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-profile.mjs
+# Dopisování: profil v burze, dvojice dopisovatelů, dopisy, nahlášení
+docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-penpals.mjs
 # Komunita: organizace, skupiny a jejich členové (zkontroluje a doplní, co chybí)
 docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-setup-community.mjs
 ```
@@ -98,7 +102,8 @@ Policy potřebuje jen kolekce, ke kterým se jde přes proxy, a vždy jen vlastn
 | `directus_files` | ✅ | vlastní | ❌ | ❌ | `uploaded_by = $CURRENT_USER` |
 
 **Kolekce spravované serverem** (`students`, `reading_diary`, `user_badges`, `student_connections`,
-`page_shares`, `page_reactions`, `page_views`, `friendships`, `guardianships`, komunita) **roli Student nepotřebují vůbec**. Proxy je do prohlížeče nepustí, takže
+`page_shares`, `page_reactions`, `page_views`, `friendships`, `guardianships`, `penpals`, `letters`,
+`penpal_reports`, komunita) **roli Student nepotřebují vůbec**. Proxy je do prohlížeče nepustí, takže
 oprávnění na ně nic nepřidávají. Doporučujeme je z policy odebrat, aby žák neměl přístup navíc, kdyby
 se Directus někdy omylem dostal ven.
 
