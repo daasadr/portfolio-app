@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Directus permission backups (directus-secure-student-policy.mjs)
+directus-student-policy-backup-*.json

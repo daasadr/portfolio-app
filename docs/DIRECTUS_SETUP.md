@@ -104,6 +104,25 @@ se Directus někdy omylem dostal ven.
 
 ## Bezpečnost serveru
 
+### Automatická kontrola a oprava policy Student
+
+```bash
+# jen kontrola — nic nemění
+docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-secure-student-policy.mjs
+# oprava (nejdřív uloží zálohu directus-student-policy-backup-….json)
+docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-secure-student-policy.mjs --fix
+# návrat ze zálohy, kdyby něco nefungovalo
+docker run --rm --network host -v "$PWD":/app -w /app node:22-alpine node directus-secure-student-policy.mjs --restore directus-student-policy-backup-….json
+```
+
+Skript nastaví u kolekcí aplikace „jen vlastní záznamy“, odebere přístup ke kolekcím, které obsluhuje
+server, a vypne žákům App Access. Systémových kolekcí (kromě `directus_files`) se nedotkne.
+
+### Aplikace mluví s Directusem jen uvnitř serveru
+
+V `.env` aplikace má být `DIRECTUS_URL=http://localhost:8058` (kontejner běží v síti `host`). Prohlížeč
+s Directusem nemluví nikdy — vše jde přes server aplikace — takže veřejná adresa Directusu potřeba není.
+
 - **Directus je veřejně dostupný přes `https://api.portfolioparadise.eu`** (nginx ho tam publikuje kvůli
   administraci). Kdokoli s účtem se tam může přihlásit svým e-mailem a heslem a pak platí **jen
   oprávnění policy Student**, ne kontroly aplikace. Proto musí mít policy Student u každé kolekce filtr
